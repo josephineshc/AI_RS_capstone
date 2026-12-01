@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>볕들날 시안 C · 숨은 그림 찾기 동네</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hi+Melody&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#22313F; --paper:#FFFDF5; --sky:#A8DDF7; --sun:#FFC524; --cherry:#E63946;
+    --grass:#5DB94A; --pink:#FF8CC6; --mint:#2EC4B6;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#e3e6e2}
+  body{font-family:"Gowun Dodum",sans-serif;color:var(--ink);word-break:keep-all}
+  .phone{width:390px;height:844px;margin:0;position:relative;overflow:hidden;background:var(--paper);
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='2'/><feColorMatrix values='0 0 0 0 .3 0 0 0 0 .35 0 0 0 0 .3 0 0 0 .1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");}
+  header{display:flex;justify-content:space-between;align-items:center;height:54px;padding:6px 18px 0}
+  .logo{font-family:"Hi Melody",sans-serif;font-size:34px;line-height:1}
+  .pts{display:flex;align-items:center;gap:6px;font-size:17px;min-height:44px}
+  .pts b{font-size:19px}
+  .nudge{margin:0 18px 8px;font-size:17px;line-height:1.35}
+  .scene{display:block;width:390px;height:450px}
+  .hot{cursor:pointer}
+  .hot:focus{outline:none}
+  .hot:focus-visible .ring{stroke:#2F6FD6;opacity:1}
+  .hot .ring{opacity:0;transition:opacity .2s}
+  .hot.on .ring{opacity:1}
+  .hot.on .spark{opacity:0}
+  .spark{transition:opacity .2s}
+  .lock{cursor:pointer}
+  .panel{position:absolute;left:0;right:0;bottom:0;height:300px;background:#fff;border-top:2.5px solid var(--ink);border-radius:26px 30px 0 0;padding:12px 16px 8px}
+  .panel h2{margin:0;font-family:"Hi Melody";font-weight:400;font-size:28px;line-height:1.1}
+  .panel .sub{margin:2px 0 8px;font-size:16px;color:#3f5163}
+  .slots{display:flex;gap:8px}
+  .slot{all:unset;cursor:pointer;flex:1;min-height:84px;border:2px dashed #8796a3;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:16px;text-align:center;line-height:1.25}
+  .slot .pp{font-size:15px;color:#3f5163}
+  .slot[aria-pressed="true"]{border:2.5px solid var(--grass);background:#EEF9E8}
+  .slot:focus-visible{outline:3px solid #2F6FD6;outline-offset:2px}
+  .note{margin:8px 2px 0;font-size:16px;line-height:1.35}
+  .path{margin:6px 2px 0;font-size:16px;color:#3f5163}
+  .path b{color:#C21F2E}
+  .help{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:4px;font-size:16px;color:var(--ink);text-decoration:none}
+  .help:focus-visible{outline:3px solid #2F6FD6;border-radius:8px}
+  .toast{position:absolute;left:24px;right:24px;top:500px;background:var(--ink);color:#fff;font-size:16px;padding:10px 14px;border-radius:14px;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center}
+  .toast.show{opacity:1}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="phone">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <filter id="pencil" x="-8%" y="-8%" width="116%" height="116%">
+        <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="21" result="g"/>
+        <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.9 1.25" result="m"/>
+        <feComposite in="SourceGraphic" in2="m" operator="in" result="gr"/>
+        <feTurbulence type="turbulence" baseFrequency=".035" numOctaves="2" seed="4" result="w"/>
+        <feDisplacementMap in="gr" in2="w" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="wob" x="-8%" y="-8%" width="116%" height="116%">
+        <feTurbulence type="turbulence" baseFrequency=".05" numOctaves="2" seed="7" result="w"/>
+        <feDisplacementMap in="SourceGraphic" in2="w" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+        <line x1="0" y1="0" x2="0" y2="6" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>
+      </pattern>
+      <pattern id="awn" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#2EC4B6"/><rect width="7" height="14" fill="#fff"/></pattern>
+      <symbol id="sparkle" viewBox="-10 -10 20 20"><path d="M0-9C1-2 2-1 9 0 2 1 1 2 0 9-1 2-2 1-9 0-2-1-1-2 0-9z" fill="#FFF7B0" stroke="#22313F" stroke-width="1.2"/></symbol>
+    </defs>
+  </svg>
+
+  <header>
+    <div class="logo">볕들날</div>
+    <div class="pts" aria-label="모은 볕 120">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><g filter="url(#pencil)"><circle cx="14" cy="14" r="11" fill="#FFC524"/></g><g filter="url(#wob)"><circle cx="14" cy="14" r="11" fill="none" stroke="#22313F" stroke-width="2"/></g></svg>
+      모은 볕 <b>120</b>
+    </div>
+  </header>
+  <p class="nudge">눈이 살짝 와요. 창가에서 할 일부터 찾아볼까요?</p>
+
+  <svg class="scene" viewBox="0 0 390 450" aria-label="눈 오는 동네 그림. 노란 집 창문에서 하얗고 동그란 친구 해구름이 빼꼼 내다봐요.">
+    <!-- 하늘과 먼 산 -->
+    <g filter="url(#pencil)">
+      <rect width="390" height="470" fill="#A8DDF7"/>
+      <circle cx="336" cy="58" r="30" fill="#FFC524"/>
+      <path d="M290 74c0-14 16-20 26-12 6-14 30-12 34 2 14-2 22 8 18 18h-76z" fill="#fff"/>
+      <path d="M20 54c2-10 14-14 22-6 6-10 24-8 26 4 10 0 14 6 12 12H24c-6 0-6-6-4-10z" fill="#fff"/>
+      <path d="M0 250c50-40 100-46 150-20 40-30 110-40 160-10 30-14 60-14 80-4v80H0z" fill="#9AD67F"/>
+    </g>
+    <rect width="390" height="300" fill="url(#hatch)" opacity=".6"/>
+    <g fill="#fff" stroke="#22313F" stroke-width="1" filter="url(#wob)">
+      <circle cx="40" cy="120" r="3"/><circle cx="270" cy="40" r="3"/><circle cx="360" cy="140" r="3.5"/><circle cx="300" cy="200" r="3"/><circle cx="20" cy="200" r="3.5"/><circle cx="240" cy="110" r="3"/>
+    </g>
+
+    <!-- 오른쪽 분홍 집 -->
+    <g filter="url(#pencil)">
+      <rect x="282" y="196" width="100" height="110" fill="#FF8CC6"/>
+      <path d="M272 200l60-46 60 46z" fill="#22313F"/>
+      <rect x="300" y="222" width="26" height="26" fill="#A8DDF7"/><rect x="340" y="222" width="26" height="26" fill="#FFE68A"/>
+    </g>
+    <!-- 편의점 (동네 단계) -->
+    <g class="lock" data-msg="편의점은 ‘동네’ 단계에서 만나요. 천천히 가도 괜찮아요." role="button" tabindex="0" aria-label="편의점, 동네 단계에서 열려요">
+      <g filter="url(#pencil)">
+        <rect x="270" y="290" width="116" height="100" fill="#fff"/>
+        <rect x="270" y="290" width="116" height="22" fill="url(#awn)"/>
+        <rect x="282" y="326" width="40" height="64" fill="#A8DDF7"/>
+        <rect x="332" y="326" width="44" height="40" fill="#FFE68A"/>
+      </g>
+      <g filter="url(#wob)" fill="none" stroke="#22313F" stroke-width="2"><rect x="270" y="290" width="116" height="100"/><path d="M270 312h116"/><rect x="282" y="326" width="40" height="64"/></g>
+      <text x="354" y="350" text-anchor="middle" font-family="Hi Melody" font-size="17" fill="#22313F">편의점</text>
+      <g transform="translate(372 300)"><circle r="11" fill="#fff" stroke="#22313F" stroke-width="1.5"/><path d="M-4 0v-3a4 4 0 0 1 8 0v3M-6 0h12v7h-12z" fill="#FFC524" stroke="#22313F" stroke-width="1.3"/></g>
+    </g>
+    <!-- 나무 (자연 단계) -->
+    <g class="lock" data-msg="공원 나무는 ‘자연’ 단계에서 만나요. 언젠가 함께 가요." role="button" tabindex="0" aria-label="공원 나무, 자연 단계에서 열려요">
+      <g filter="url(#pencil)">
+        <rect x="26" y="330" width="14" height="60" fill="#8A5A3B"/>
+        <circle cx="33" cy="316" r="30" fill="#5DB94A"/>
+        <path d="M8 306c10-8 40-10 50 0-10-4-40-4-50 0z" fill="#fff"/>
+      </g>
+      <g filter="url(#wob)" fill="none" stroke="#22313F" stroke-width="2"><circle cx="33" cy="316" r="30"/></g>
+      <g transform="translate(56 296)"><circle r="11" fill="#fff" stroke="#22313F" stroke-width="1.5"/><path d="M-4 0v-3a4 4 0 0 1 8 0v3M-6 0h12v7h-12z" fill="#FFC524" stroke="#22313F" stroke-width="1.3"/></g>
+    </g>
+
+    <!-- 노란 집 -->
+    <g filter="url(#pencil)">
+      <rect x="66" y="96" width="200" height="300" fill="#FFC524"/>
+      <path d="M50 102l116-66 116 66z" fill="#E63946"/>
+      <path d="M58 98c40-18 150-18 216 0l-8-8c-60-14-150-14-200 0z" fill="#fff"/>
+      <rect x="148" y="330" width="40" height="66" fill="#2EC4B6"/>
+    </g>
+    <rect x="66" y="96" width="200" height="300" fill="url(#hatch)"/>
+    <g filter="url(#wob)" fill="none" stroke="#22313F" stroke-width="2.4" stroke-linejoin="round">
+      <rect x="66" y="96" width="200" height="300"/>
+      <path d="M50 102l116-66 116 66z"/>
+      <rect x="148" y="330" width="40" height="66" rx="3"/>
+    </g>
+    <circle cx="180" cy="364" r="3" fill="#22313F"/>
+    <!-- 고양이 창 (장식) -->
+    <g filter="url(#pencil)"><rect x="86" y="244" width="66" height="58" fill="#A8DDF7"/></g>
+    <g filter="url(#wob)" fill="none" stroke="#22313F" stroke-width="2"><rect x="86" y="244" width="66" height="58"/><path d="M119 244v58"/></g>
+    <path d="M100 302c0-12 2-18 8-22l-2-8 6 5 6-5-2 8c6 4 8 10 8 22z" fill="#22313F"/>
+
+    <!-- 숨은 미션 1: 커튼 -->
+    <g class="hot" data-i="0" role="button" tabindex="0" aria-label="닫힌 커튼, 커튼 활짝 걷기 미션 고르기">
+      <rect x="80" y="122" width="78" height="72" fill="transparent"/>
+      <g filter="url(#pencil)"><rect x="86" y="128" width="66" height="58" fill="#A8DDF7"/><path d="M86 128h34c-4 20 4 40-2 58H86zM152 128h-34c4 20-4 40 2 58h32z" fill="#FF8CC6"/></g>
+      <g filter="url(#wob)" fill="none" stroke="#22313F" stroke-width="2"><rect x="86" y="128" width="66" height="58"/><path d="M120 128c-4 20 4 40-2 58M118 128c4 20-4 40 2 58"/></g>
+      <use class="spark" href="#sparkle" x="146" y="114" width="18" height="18"/>
+      <ellipse class="ring" cx="119" cy="157" rx="44" ry="40" fill="none" stroke="#3A9E2A" stroke-width="4" stroke-dasharray="6 4" filter="url(#wob)"/>
+    </g>
+
+    <!-- 해구름이 내다보는 창 -->
+    <g filter="url(#pencil)"><rect x="180" y="128" width="66" height="58" fill="#FFE68A"/></g>
+    <g filter="url(#wob)" fill="none" stroke="#22313F" stroke-width="2"><rect x="180" y="128" width="66" height="58"/></g>
+    <g>
+      <ellipse cx="213" cy="168" rx="34" ry="29" fill="#FFFDF5"/>
+      <g filter="url(#pencil)">
+        <path d="M181 182c-6-18 2-36 16-40 2-10 18-16 26-6 14-4 26 8 22 22 8 8 4 22-2 24z" fill="#fff"/>
+        <circle cx="222" cy="134" r="8" fill="#FFC524"/>
+        <ellipse cx="200" cy="172" rx="7" ry="4.5" fill="#FF8CC6"/><ellipse cx="228" cy="172" rx="7" ry="4.5" fill="#FF8CC6"/>
+        <ellipse cx="196" cy="186" rx="10" ry="7" fill="#fff"/><ellipse cx="232" cy="186" rx="10" ry="7" fill="#fff"/>
+      </g>
+      <g filter="url(#wob)" fill="none" stroke="#22313F" stroke-width="2.2" stroke-linecap="round">
+        <path d="M181 182c-6-18 2-36 16-40 2-10 18-16 26-6 14-4 26 8 22 22 8 8 4 22-2 24"/>
+        <circle cx="222" cy="134" r="8"/>
+        <path d="M209 174c3 3 7 3 10 0"/>
+        <ellipse cx="196" cy="186" rx="10" ry="7"/><ellipse cx="232" cy="186" rx="10" ry="7"/>
+      </g>
+      <g fill="#22313F"><ellipse cx="205" cy="164" rx="3.2" ry="4.4"/><ellipse cx="223" cy="164" rx="3.2" ry="4.4"/></g>
+    </g>
+    <g filter="url(#pencil)"><rect x="174" y="186" width="78" height="8" rx="3" fill="#fff"/></g>
+
+    <!-- 숨은 미션 2: 창문 열기 -->
+    <g class="hot" data-i="1" role="button" tabindex="0" aria-label="닫힌 창문, 창문 열고 하늘 1분 보기 미션 고르기">
+      <rect x="172" y="236" width="82" height="74" fill="transparent"/>
+      <g filter="url(#pencil)"><rect x="180" y="244" width="66" height="58" fill="#CFEFFF"/><path d="M186 250h21v46h-21zM219 250h21v46h-21z" fill="#A8DDF7"/></g>
+      <g filter="url(#wob)" fill="none" stroke="#22313F" stroke-width="2"><rect x="180" y="244" width="66" height="58"/><path d="M213 244v58"/><circle cx="208" cy="273" r="2"/><circle cx="218" cy="273" r="2"/></g>
+      <use class="spark" href="#sparkle" x="240" y="230" width="18" height="18"/>
+      <ellipse class="ring" cx="213" cy="273" rx="42" ry="38" fill="none" stroke="#3A9E2A" stroke-width="4" stroke-dasharray="6 4" filter="url(#wob)"/>
+    </g>
+
+    <!-- 숨은 미션 3: 화분 -->
+    <g class="hot" data-i="2" role="button" tabindex="0" aria-label="창가 화분, 화분에 물 주기 미션 고르기">
+      <rect x="112" y="262" width="56" height="56" fill="transparent"/>
+      <g filter="url(#pencil)">
+        <rect x="80" y="302" width="78" height="8" fill="#fff"/>
+        <path d="M126 302h24l-4 18h-16z" fill="#E63946"/>
+        <path d="M138 302c-10-10-8-24 0-26 4 10 4 18 0 26zM139 302c6-12 18-16 24-12-4 8-12 12-24 12zM136 302c-10-6-20-4-24 2 8 2 16 2 24-2z" fill="#3A9E2A"/>
+      </g>
+      <g filter="url(#wob)" fill="none" stroke="#22313F" stroke-width="2"><path d="M126 302h24l-4 18h-16z"/></g>
+      <use class="spark" href="#sparkle" x="156" y="262" width="18" height="18"/>
+      <ellipse class="ring" cx="138" cy="296" rx="32" ry="30" fill="none" stroke="#3A9E2A" stroke-width="4" stroke-dasharray="6 4" filter="url(#wob)"/>
+    </g>
+
+    <!-- 눈 덮인 길과 우체통 (집 앞 단계) -->
+    <g filter="url(#pencil)">
+      <path d="M0 384c80-10 180-10 260 0s100 8 130 2v84H0z" fill="#fff"/>
+      <path d="M150 396c-10 30-40 50-70 74h90c4-30 10-50 18-74z" fill="#E7F1F7"/>
+    </g>
+    <g filter="url(#wob)" fill="none" stroke="#22313F" stroke-width="2"><path d="M0 384c80-10 180-10 260 0s100 8 130 2"/></g>
+    <g class="lock" data-msg="우체통은 ‘집 앞’ 단계에서 만나요. 준비되면 앱이 먼저 물어볼게요." role="button" tabindex="0" aria-label="우체통, 집 앞 단계에서 열려요">
+      <g filter="url(#pencil)"><rect x="226" y="350" width="34" height="44" rx="12" fill="#E63946"/><rect x="238" y="394" width="10" height="34" fill="#22313F"/></g>
+      <g filter="url(#wob)" fill="none" stroke="#22313F" stroke-width="2"><rect x="226" y="350" width="34" height="44" rx="12"/><path d="M232 368h22"/></g>
+      <g transform="translate(262 350)"><circle r="11" fill="#fff" stroke="#22313F" stroke-width="1.5"/><path d="M-4 0v-3a4 4 0 0 1 8 0v3M-6 0h12v7h-12z" fill="#FFC524" stroke="#22313F" stroke-width="1.3"/></g>
+    </g>
+    <!-- 눈사람 -->
+    <g filter="url(#pencil)"><circle cx="330" cy="430" r="18" fill="#fff"/><circle cx="330" cy="404" r="12" fill="#fff"/><path d="M330 404l12 3-12 2z" fill="#FF9F1C"/></g>
+    <g filter="url(#wob)" fill="none" stroke="#22313F" stroke-width="1.8"><circle cx="330" cy="430" r="18"/><circle cx="330" cy="404" r="12"/></g>
+  </svg>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <section class="panel" aria-labelledby="pt">
+    <h2 id="pt">그림 속 오늘의 할 일</h2>
+    <p class="sub">반짝이는 곳을 눌러 골라요. 여러 개 골라도 돼요.</p>
+    <div class="slots">
+      <button class="slot" data-i="0" aria-pressed="false"><svg width="28" height="26" viewBox="0 0 28 26" aria-hidden="true"><rect x="2" y="2" width="24" height="22" fill="#A8DDF7" stroke="#22313F" stroke-width="1.8"/><path d="M2 2h9c-2 8 2 14 0 22H2zM26 2h-9c2 8-2 14 0 22h9z" fill="#FF8CC6"/></svg>커튼 걷기<span class="pp">+10</span></button>
+      <button class="slot" data-i="1" aria-pressed="false"><svg width="28" height="26" viewBox="0 0 28 26" aria-hidden="true"><rect x="3" y="2" width="22" height="22" fill="#A8DDF7" stroke="#22313F" stroke-width="1.8"/><path d="M14 2v22M3 13h22" stroke="#22313F" stroke-width="1.8"/></svg>창문 열고<br>하늘 1분<span class="pp">+10</span></button>
+      <button class="slot" data-i="2" aria-pressed="false"><svg width="28" height="26" viewBox="0 0 28 26" aria-hidden="true"><path d="M8 14h12l-2 10h-8z" fill="#E63946" stroke="#22313F" stroke-width="1.6"/><path d="M14 14c-6-6-4-12 0-12 4 0 6 6 0 12zM14 14c3-6 9-8 12-4-2 3-6 5-12 4z" fill="#3A9E2A"/></svg>화분에<br>물 주기<span class="pp">+10</span></button>
+    </div>
+    <p class="note" id="status">다 하면 도감 ‘솜눈송이’, 아침 보너스도 있어요.</p>
+    <p class="path">지금은 <b>창가</b> → 집 앞 → 동네 → 자연</p>
+    <a class="help" href="tel:1577-0199"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 19C4 14 2 10 3.5 7 5 4 9 4 11 7c2-3 6-3 7.5 0C20 10 18 14 11 19z" fill="#FF8CC6" stroke="#22313F" stroke-width="1.6"/></svg>마음이 힘든 날엔 1577-0199, 109</a>
+  </section>
+</div>
+<script>
+  const hots=[...document.querySelectorAll('.hot')], slots=[...document.querySelectorAll('.slot')];
+  const st=document.getElementById('status'), toast=document.getElementById('toast');
+  const sel=[false,false,false];
+  function render(){
+    hots.forEach(h=>h.classList.toggle('on',sel[+h.dataset.i]));
+    slots.forEach(s=>s.setAttribute('aria-pressed',sel[+s.dataset.i]));
+    const n=sel.filter(Boolean).length;
+    st.textContent=n?`${n}개 골랐어요. 정오 전에 하면 아침 보너스도 있어요.`:'다 하면 도감 ‘솜눈송이’, 아침 보너스도 있어요.';
+  }
+  function flip(i){sel[i]=!sel[i];render();}
+  hots.forEach(h=>{h.addEventListener('click',()=>flip(+h.dataset.i));h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip(+h.dataset.i)}})});
+  slots.forEach(s=>s.addEventListener('click',()=>flip(+s.dataset.i)));
+  let t;
+  document.querySelectorAll('.lock').forEach(l=>{
+    const show=()=>{toast.textContent=l.dataset.msg;toast.classList.add('show');clearTimeout(t);t=setTimeout(()=>toast.classList.remove('show'),2600)};
+    l.addEventListener('click',show);l.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show()}});
+  });
+</script>
+</body>
+</html>

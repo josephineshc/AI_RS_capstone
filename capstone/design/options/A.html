@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>볕들날 시안 A · 그림책 펼침면</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#2B2118; --paper:#FFFCF3; --cobalt:#2F6FD6; --lemon:#FFD93D;
+    --tomato:#E8452F; --leaf:#2E9E6B; --peach:#FFB88A; --sky:#BFE3FF;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#e9e4da}
+  body{font-family:"Gaegu",sans-serif;color:var(--ink);word-break:keep-all}
+  .phone{
+    width:390px;height:844px;margin:0;position:relative;overflow:hidden;
+    background-color:var(--paper);
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .2 0 0 0 .11 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px 6px;height:58px}
+  .logo{font-size:26px;font-weight:700;letter-spacing:-.5px}
+  .pts{display:flex;align-items:center;gap:6px;font-size:20px;font-weight:700;min-height:44px}
+  .scene{display:block;width:390px;height:362px}
+  .caption{margin:6px 20px 0;font-size:20px;line-height:1.3;text-align:center;font-weight:700}
+  .nudge{margin:4px 22px 0;font-size:18px;line-height:1.3;text-align:center;color:#4a3b2c}
+  .page{margin:10px 16px 0;padding:10px 14px 8px;border-radius:14px 20px 16px 22px;
+        background:#fff;box-shadow:0 0 0 2px var(--ink) inset;position:relative}
+  .page h2{margin:0;font-size:22px;font-weight:700}
+  .path{display:block;font-size:17px;font-weight:400;color:#5b4a38;margin-top:-2px}
+  .path b{color:var(--cobalt)}
+  ul{list-style:none;margin:6px 0 0;padding:0}
+  li button{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;min-height:46px;font-size:20px}
+  li button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px;border-radius:8px}
+  li .box{flex:none;width:30px;height:30px}
+  li .box .tick{opacity:0;transition:opacity .2s}
+  li button[aria-pressed="true"] .tick{opacity:1}
+  li button[aria-pressed="true"] .label{text-decoration:underline wavy var(--lemon) 3px;text-underline-offset:5px}
+  li .p{margin-left:auto;font-size:18px;color:#5b4a38}
+  .reward{margin:2px 0 0;font-size:17px;line-height:1.3;color:#4a3b2c}
+  footer{display:flex;justify-content:center;margin-top:4px}
+  footer a{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;font-size:18px;color:var(--ink);text-decoration:none;border-radius:22px}
+  footer a:focus-visible{outline:3px solid var(--cobalt)}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+  .steam{animation:steam 3s ease-in-out infinite}
+  @keyframes steam{0%,100%{transform:translateY(0);opacity:.8}50%{transform:translateY(-4px);opacity:.4}}
+</style>
+</head>
+<body>
+<div class="phone">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <!-- 색연필 결: 거친 낟알 + 살짝 흔들리는 가장자리 -->
+      <filter id="pencil" x="-8%" y="-8%" width="116%" height="116%">
+        <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5" result="g"/>
+        <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.6 1.3" result="m"/>
+        <feComposite in="SourceGraphic" in2="m" operator="in" result="gr"/>
+        <feTurbulence type="turbulence" baseFrequency=".03" numOctaves="2" seed="8" result="w"/>
+        <feDisplacementMap in="gr" in2="w" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <filter id="wob" x="-8%" y="-8%" width="116%" height="116%">
+        <feTurbulence type="turbulence" baseFrequency=".04" numOctaves="2" seed="3" result="w"/>
+        <feDisplacementMap in="SourceGraphic" in2="w" scale="3.5" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+      <pattern id="hatch" width="5" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+        <line x1="0" y1="0" x2="0" y2="6" stroke="#2B2118" stroke-opacity=".11" stroke-width="1" stroke-linecap="round"/>
+        <line x1="2.5" y1="2" x2="2.5" y2="9" stroke="#fff" stroke-opacity=".34" stroke-width="1.3" stroke-linecap="round"/>
+      </pattern>
+      <pattern id="hatchD" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
+        <line x1="0" y1="0" x2="0" y2="6" stroke="#2B2118" stroke-opacity=".12" stroke-width="1.4"/>
+      </pattern>
+    </defs>
+  </svg>
+
+  <header>
+    <div class="logo">볕들날</div>
+    <div class="pts" aria-label="모은 볕 120">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><g filter="url(#pencil)"><circle cx="15" cy="15" r="9" fill="#FFD93D"/></g><g filter="url(#wob)" fill="none" stroke="#2B2118" stroke-width="2" stroke-linecap="round"><circle cx="15" cy="15" r="9"/><path d="M15 1v3M15 26v3M1 15h3M26 15h3M5 5l2 2M23 23l2 2M25 5l-2 2M5 25l2-2"/></g></svg>
+      볕 120
+    </div>
+  </header>
+
+  <!-- 그림책 펼침면: 창가의 몽실이 -->
+  <svg class="scene" viewBox="0 0 390 350" preserveAspectRatio="xMidYMin slice" role="img" aria-label="눈 내리는 흐린 아침, 동그란 노란 친구 몽실이가 창가에 앉아 따뜻한 차를 들고 있어요">
+    <!-- 벽 -->
+    <g filter="url(#pencil)">
+      <rect x="0" y="0" width="390" height="350" fill="#FFB88A"/>
+    </g>
+    <rect x="0" y="0" width="390" height="350" fill="url(#hatchD)" filter="url(#wob)"/>
+    <!-- 창밖 하늘 -->
+    <g filter="url(#pencil)">
+      <rect x="58" y="22" width="274" height="226" rx="6" fill="#BFE3FF"/>
+      <circle cx="282" cy="70" r="30" fill="#FFD93D"/>
+      <path d="M220 86c0-16 18-24 30-16 6-16 34-16 40 2 16-2 26 10 22 22H222c-4 0-2-8-2-8z" fill="#fff"/>
+      <path d="M78 120c2-12 18-16 26-8 6-12 28-10 30 4 12 0 18 8 14 16H82c-6 0-6-8-4-12z" fill="#fff"/>
+      <!-- 지붕들 -->
+      <path d="M58 210l30-26 30 26z" fill="#E8452F"/>
+      <rect x="64" y="208" width="48" height="40" fill="#FFE7C2"/>
+      <path d="M128 202l38-30 38 30z" fill="#2E9E6B"/>
+      <rect x="136" y="200" width="60" height="48" fill="#FFF3D9"/>
+      <path d="M232 214l30-22 30 22z" fill="#2F6FD6"/>
+      <rect x="238" y="212" width="48" height="36" fill="#FFE7C2"/>
+      <path d="M58 236c40-10 90-6 140 2s100 2 134-6v16H58z" fill="#fff"/>
+    </g>
+    <g filter="url(#wob)" fill="none" stroke="#2B2118" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M58 210l30-26 30 26M128 202l38-30 38 30M232 214l30-22 30 22"/>
+      <path d="M220 86c0-16 18-24 30-16 6-16 34-16 40 2 16-2 26 10 22 22H222"/>
+    </g>
+    <rect x="58" y="22" width="274" height="226" fill="url(#hatch)" opacity=".6" filter="url(#wob)"/>
+    <!-- 눈송이 -->
+    <g fill="#fff" stroke="#2B2118" stroke-width="1" filter="url(#wob)">
+      <circle cx="100" cy="60" r="3.5"/><circle cx="150" cy="44" r="3"/><circle cx="190" cy="74" r="4"/>
+      <circle cx="130" cy="150" r="3"/><circle cx="210" cy="140" r="3.5"/><circle cx="300" cy="150" r="3"/>
+      <circle cx="250" cy="176" r="3.5"/><circle cx="90" cy="170" r="3"/><circle cx="320" cy="118" r="3"/>
+    </g>
+    <!-- 창틀 -->
+    <g filter="url(#pencil)" fill="#2F6FD6">
+      <path d="M44 10h302v252H44zM58 22v226h274V22z" fill-rule="evenodd"/>
+      <rect x="190" y="22" width="10" height="226"/>
+      <rect x="58" y="128" width="274" height="9"/>
+    </g>
+    <path d="M44 10h302v252H44zM58 22v226h274V22z" fill="url(#hatch)" fill-rule="evenodd" filter="url(#wob)"/>
+    <g filter="url(#wob)" fill="none" stroke="#2B2118" stroke-width="2.2" stroke-linejoin="round">
+      <rect x="44" y="10" width="302" height="252" rx="4"/>
+      <rect x="58" y="22" width="274" height="226" rx="3"/>
+    </g>
+    <!-- 커튼 (반쯤 걷힘) -->
+    <g filter="url(#pencil)">
+      <path d="M30 0h70c-6 60 4 120-14 170-8 30 6 60 0 92H30z" fill="#E8452F"/>
+      <path d="M300 0h60v262h-44c10-40-4-80 4-120 6-40-24-90-20-142z" fill="#E8452F"/>
+    </g>
+    <path d="M30 0h70c-6 60 4 120-14 170-8 30 6 60 0 92H30zM300 0h60v262h-44c10-40-4-80 4-120 6-40-24-90-20-142z" fill="url(#hatch)" filter="url(#wob)"/>
+    <g fill="#fff" opacity=".55" filter="url(#wob)">
+      <path d="M44 0h8v262h-8zM64 0h8c-2 60 0 120-8 170v-170zM330 0h8v262h-8zM346 0h8v262h-8z"/>
+    </g>
+    <g filter="url(#wob)" fill="none" stroke="#2B2118" stroke-width="2" stroke-linecap="round">
+      <path d="M100 0c-6 60 4 120-14 170-8 30 6 60 0 92M300 0c-4 52 26 102 20 142-8 40 6 80-4 120"/>
+    </g>
+    <!-- 커튼 봉 -->
+    <g filter="url(#pencil)"><rect x="14" y="2" width="362" height="8" rx="4" fill="#2E9E6B"/><circle cx="16" cy="6" r="7" fill="#FFD93D"/><circle cx="374" cy="6" r="7" fill="#FFD93D"/></g>
+    <g filter="url(#wob)" fill="none" stroke="#2B2118" stroke-width="2"><rect x="14" y="2" width="362" height="8" rx="4"/><circle cx="16" cy="6" r="7"/><circle cx="374" cy="6" r="7"/></g>
+    <!-- 커튼 끈 (커튼을 감싸 묶음) -->
+    <g filter="url(#pencil)" fill="#FFD93D">
+      <path d="M28 162c20 8 42 8 62 0v12c-20 8-42 8-62 0z"/>
+      <path d="M316 164c16 8 32 8 46 0v12c-14 8-30 8-46 0z"/>
+    </g>
+    <g filter="url(#wob)" fill="none" stroke="#2B2118" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M28 162c20 8 42 8 62 0v12c-20 8-42 8-62 0z"/>
+      <path d="M90 168c8-8 16-6 14 0s-8 8-14 0zM90 168c6 6 6 14 2 18M90 168c8 4 12 10 12 16"/>
+      <path d="M316 164c16 8 32 8 46 0v12c-14 8-30 8-46 0z"/>
+      <path d="M316 170c-8-8-16-6-14 0s8 8 14 0zM316 170c-6 6-6 14-2 18"/>
+    </g>
+    <!-- 창턱 -->
+    <g filter="url(#pencil)"><rect x="20" y="258" width="350" height="24" rx="5" fill="#F29E4C"/></g>
+    <rect x="20" y="258" width="350" height="24" rx="5" fill="url(#hatch)" filter="url(#wob)"/>
+    <g filter="url(#wob)"><rect x="20" y="258" width="350" height="24" rx="5" fill="none" stroke="#2B2118" stroke-width="2.2"/></g>
+    <!-- 화분 -->
+    <g filter="url(#pencil)">
+      <path d="M296 218c-8-24 4-40 12-44-2 16 4 26-2 44zM312 220c2-22 20-34 30-30-8 10-12 22-26 30zM300 222c-14-12-26-10-32-4 10 4 18 6 32 4z" fill="#2E9E6B"/>
+      <path d="M288 222h42l-6 36h-30z" fill="#3FC1D9"/>
+    </g>
+    <g filter="url(#wob)" fill="none" stroke="#2B2118" stroke-width="2" stroke-linejoin="round"><path d="M288 222h42l-6 36h-30z"/></g>
+    <!-- 몽실이 -->
+    <g>
+      <g><ellipse cx="180" cy="214" rx="59" ry="51" fill="#FFE57A"/><path d="M131 182c4-34 37-48 61-43 24 4 41 24 40 45-30-10-70-12-101-2z" fill="#F07A66"/><rect x="127" y="179" width="106" height="11" rx="5" fill="#fff"/><path d="M164 248h34v10c0 9-7 14-17 14s-17-5-17-14z" fill="#5E8FE0"/></g>
+      <g filter="url(#pencil)">
+        <ellipse cx="180" cy="214" rx="62" ry="54" fill="#FFD93D"/>
+        <!-- 털모자 -->
+        <path d="M128 182c4-36 38-52 64-46 26 4 44 26 42 48-30-12-74-14-106-2z" fill="#E8452F"/>
+        <rect x="124" y="176" width="112" height="16" rx="8" fill="#fff"/>
+        <circle cx="196" cy="132" r="11" fill="#fff"/>
+        <ellipse cx="152" cy="226" rx="10" ry="6" fill="#FF8FA3"/>
+        <ellipse cx="208" cy="226" rx="10" ry="6" fill="#FF8FA3"/>
+        <!-- 둥근 머그 -->
+        <path d="M162 246h38v12c0 10-8 16-19 16s-19-6-19-16z" fill="#2F6FD6"/>
+        <ellipse cx="181" cy="246" rx="19" ry="4.5" fill="#9A5A32"/>
+        <circle cx="172" cy="258" r="2.6" fill="#fff"/><circle cx="184" cy="264" r="2.6" fill="#fff"/><circle cx="192" cy="254" r="2.6" fill="#fff"/>
+      </g>
+      <ellipse cx="180" cy="214" rx="62" ry="54" fill="url(#hatch)" filter="url(#wob)"/>
+      <g filter="url(#wob)" fill="none" stroke="#2B2118" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M124 196c-6 30 8 66 56 72 48 4 66-30 62-70"/>
+        <path d="M128 182c4-36 38-52 64-46 26 4 44 26 42 48"/>
+        <rect x="124" y="176" width="112" height="16" rx="8"/>
+        <circle cx="196" cy="132" r="11"/>
+        <path d="M174 230c4 4 10 4 14 0"/>
+        <path d="M162 246v12c0 10 8 16 19 16s19-6 19-16v-12"/>
+        <ellipse cx="181" cy="246" rx="19" ry="4.5"/>
+        <path d="M200 250c11-3 14 13 0 14"/>
+        <path d="M146 254c6 4 12 4 18-1M226 252c-6 6-14 7-26 2"/>
+      </g>
+      <g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" filter="url(#wob)">
+        <path d="M174 240c-3-3 3-5 0-8M182 240c-3-3 3-5 0-8M190 240c-3-3 3-5 0-8"/>
+      </g>
+      <g fill="none" stroke="#2B2118" stroke-opacity=".45" stroke-width="1" stroke-linecap="round" filter="url(#wob)">
+        <path d="M175.5 240c-3-3 3-5 0-8M183.5 240c-3-3 3-5 0-8M191.5 240c-3-3 3-5 0-8"/>
+      </g>
+      <g fill="#2B2118"><ellipse cx="160" cy="212" rx="4.5" ry="6"/><ellipse cx="200" cy="212" rx="4.5" ry="6"/></g>
+      <g fill="#fff"><circle cx="161.5" cy="209.5" r="1.6"/><circle cx="201.5" cy="209.5" r="1.6"/></g>
+    </g>
+    <!-- 바닥 벽 무늬 -->
+    <g fill="#E8452F" opacity=".5" filter="url(#wob)">
+      <circle cx="40" cy="316" r="4"/><circle cx="110" cy="330" r="4"/><circle cx="190" cy="314" r="4"/><circle cx="270" cy="332" r="4"/><circle cx="350" cy="316" r="4"/>
+    </g>
+  </svg>
+
+  <p class="caption">흐린 아침, 몽실이는 창가에서 차를 마셔요.</p>
+  <p class="nudge">구름 많고 2°C. 커튼만 걷어도 방이 밝아져요.</p>
+
+  <section class="page" aria-labelledby="mtitle">
+    <h2 id="mtitle">창가에서 해 볼 것 <span class="path"><b>창가</b> → 집 앞 → 동네 → 자연</span></h2>
+    <ul>
+      <li><button aria-pressed="false"><svg class="box" viewBox="0 0 30 30" aria-hidden="true"><g filter="url(#wob)" fill="none" stroke="#2B2118" stroke-width="2.2" stroke-linecap="round"><circle cx="15" cy="15" r="12"/><path class="tick" d="M8 15l5 6 10-13" stroke="#2E9E6B" stroke-width="3.2"/></g></svg><span class="label">커튼 활짝 걷기</span><span class="p">+10</span></button></li>
+      <li><button aria-pressed="false"><svg class="box" viewBox="0 0 30 30" aria-hidden="true"><g filter="url(#wob)" fill="none" stroke="#2B2118" stroke-width="2.2" stroke-linecap="round"><circle cx="15" cy="15" r="12"/><path class="tick" d="M8 15l5 6 10-13" stroke="#2E9E6B" stroke-width="3.2"/></g></svg><span class="label">창문 열고 하늘 1분 보기</span><span class="p">+10</span></button></li>
+      <li><button aria-pressed="false"><svg class="box" viewBox="0 0 30 30" aria-hidden="true"><g filter="url(#wob)" fill="none" stroke="#2B2118" stroke-width="2.2" stroke-linecap="round"><circle cx="15" cy="15" r="12"/><path class="tick" d="M8 15l5 6 10-13" stroke="#2E9E6B" stroke-width="3.2"/></g></svg><span class="label">창가에서 따뜻한 차 끓이기</span><span class="p">+10</span></button></li>
+    </ul>
+    <p class="reward" id="status">여러 개 골라도 돼요. 다 하면 도감 ‘구름솜’, 정오 전엔 아침 보너스도 있어요.</p>
+  </section>
+
+  <footer><a href="tel:1577-0199"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><g filter="url(#wob)" fill="#FF8FA3" stroke="#2B2118" stroke-width="1.8"><path d="M11 19C4 14 2 10 3.5 7 5 4 9 4 11 7c2-3 6-3 7.5 0C20 10 18 14 11 19z"/></g></svg>마음이 힘든 날엔 1577-0199, 109</a></footer>
+</div>
+<script>
+  const btns=[...document.querySelectorAll('li button')];
+  const st=document.getElementById('status');
+  btns.forEach(b=>b.addEventListener('click',()=>{
+    b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');
+    const n=btns.filter(x=>x.getAttribute('aria-pressed')==='true').length;
+    st.textContent=n? `${n}개 골랐어요. 정오 전에 하면 아침 보너스 +5`
+                   : '여러 개 골라도 돼요. 다 하면 도감 ‘구름솜’, 정오 전엔 아침 보너스도 있어요.';
+  }));
+</script>
+</body>
+</html>

@@ -1,0 +1,773 @@
+<title>볕들날 프로토타입</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap">
+<style>
+/* Layout: one phone-sized app (390x844) centred on a warm desk; demo menu floats at the side. Single deliberate light look. */
+
+  :root{--ink:#2B2118;--paper:#FFFCF3;--cobalt:#2F6FD6;--lemon:#FFD93D;--tomato:#E8452F;--leaf:#2E9E6B;--peach:#FFB88A;--sky:#BFE3FF;--sub:#5b4a38;--soft:#4a3b2c}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#e9e4da}
+  body{font-family:"Gaegu",sans-serif;color:var(--ink);word-break:keep-all}
+  .phone{width:390px;height:844px;margin:0;position:relative;overflow:hidden;background-color:var(--paper);
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .2 0 0 0 .11 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");}
+  p,h1,h2,h3{margin:0}
+  header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px 6px;height:58px}
+  .logo{font-size:26px;font-weight:700;letter-spacing:-.5px}
+  .back{display:flex;align-items:center;gap:4px;font-size:22px;font-weight:700;min-height:44px}
+  .pts{display:flex;align-items:center;gap:6px;font-size:20px;font-weight:700;min-height:44px}
+  .dots{display:flex;gap:8px;justify-content:center;padding:22px 0 0;height:44px}
+  .dots i{display:block;width:10px;height:10px;border-radius:50%;background:#E3D6C2}
+  .dots i.on{background:var(--ink);width:26px;border-radius:6px}
+  .skip{position:absolute;right:16px;top:10px;font-size:19px;color:var(--sub);min-height:44px;display:flex;align-items:center;padding:0 6px}
+  .q{font-size:30px;font-weight:700;line-height:1.2;text-align:center;margin:0 24px}
+  .qs{font-size:19px;line-height:1.35;text-align:center;color:var(--soft);margin:8px 28px 0}
+  .t{font-size:22px;font-weight:700}
+  .s{font-size:18px;line-height:1.35;color:var(--soft)}
+  .card{background:#fff;box-shadow:0 0 0 2px var(--ink) inset;border-radius:14px 20px 16px 22px;padding:12px 14px}
+  .btn{all:unset;box-sizing:border-box;display:flex;justify-content:center;align-items:center;min-height:54px;padding:0 18px;border-radius:16px 22px 14px 20px;font-size:23px;font-weight:700;background:var(--lemon);box-shadow:0 0 0 2.5px var(--ink) inset;text-align:center}
+  .btn.white{background:#fff}
+  .btn.link{background:none;box-shadow:none;font-size:20px;color:var(--sub);min-height:44px}
+  .bottom{position:absolute;left:20px;right:20px;bottom:24px;display:flex;flex-direction:column;gap:6px}
+  .chip{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:20px;background:#fff;box-shadow:0 0 0 2px var(--ink) inset;font-size:19px}
+  .chip.on{background:var(--sky)}
+  .tag{display:inline-flex;flex:none;white-space:nowrap;align-items:center;height:24px;padding:0 8px;border-radius:10px;background:#FFF1C9;font-size:16px;color:var(--soft)}
+  .row{display:flex;align-items:center;gap:12px}
+  .plus{margin-left:auto;font-size:19px;color:var(--sub);white-space:nowrap}
+  .tabs{position:absolute;left:0;right:0;bottom:0;height:72px;background:#fff;border-top:2px solid var(--ink);display:flex;justify-content:space-around;align-items:flex-start;padding-top:6px}
+  .tabs div{display:flex;flex-direction:column;align-items:center;font-size:16px;color:var(--sub);gap:0;min-width:64px}
+  .tabs div.on{color:var(--ink);font-weight:700}
+  .help{display:flex;justify-content:center;align-items:center;gap:8px;min-height:40px;font-size:18px}
+  .dim{position:absolute;inset:0;background:rgba(43,33,24,.5)}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--paper);border-top:2.5px solid var(--ink);border-radius:26px 30px 0 0;padding:20px 20px 24px}
+  .bubble{background:#fff;box-shadow:0 0 0 2px var(--ink) inset;border-radius:18px 22px 20px 6px;padding:10px 14px;font-size:20px;line-height:1.3}
+  .center{text-align:center}
+
+
+  button{font:inherit;color:inherit}
+  button.card,button.slot,button.mood,button.tab,button.back,button.skip,button.ico,button.noti,button.sharerow,button.item{border:0;cursor:pointer;font-family:inherit}
+  .btn{cursor:pointer;width:100%}
+  .btn[disabled]{opacity:.45;cursor:default}
+  button:focus-visible{outline:3px solid var(--cobalt);outline-offset:2px}
+  .scroll{overflow-y:auto}
+  .scene{display:block;width:390px;height:300px}
+  .caption{margin:4px 20px 0;font-size:20px;line-height:1.3;text-align:center;font-weight:700}
+  .nudge{margin:2px 22px 0;font-size:18px;line-height:1.3;text-align:center;color:var(--soft)}
+  .tabs{z-index:2;align-items:stretch}
+  .tab{background:none;display:flex;flex-direction:column;align-items:center;font-size:16px;color:var(--sub);min-width:72px;min-height:58px;padding:0}
+  .tab.on{color:var(--ink);font-weight:700}
+  .back{background:none;padding:0}
+  .skip{background:none;border:0}
+  .ico{background:none;min-width:44px;min-height:44px;display:flex;align-items:center;justify-content:center;padding:0}
+  .ico[disabled]{opacity:.3}
+  .spin{display:flex;flex-direction:column;align-items:center}
+  .big{font-size:52px;font-weight:700;line-height:1}
+  .noti{position:absolute;left:14px;right:14px;top:270px;background:#FFFCF3;border-radius:20px;padding:12px 14px;text-align:left;display:block}
+  .sharerow{margin:14px 22px 0;width:346px;background:none;padding:0;min-height:52px}
+  .mood{width:70px;display:flex;flex-direction:column;align-items:center;padding:6px 0 4px;border-radius:16px;background:none;font-size:17px;gap:2px}
+  .mood[aria-pressed="true"]{background:#FFF1C9;box-shadow:0 0 0 2.5px var(--ink) inset}
+  .slot{width:108px;display:flex;flex-direction:column;align-items:center;background:none;padding:0}
+  .item{width:108px;min-height:140px;padding:8px 6px;display:flex;flex-direction:column;align-items:center}
+  .pick{text-align:left}
+  .calgrid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:0}
+  .calh{text-align:center;font-size:16px;color:var(--sub)}
+  .cal{height:52px;display:flex;flex-direction:column;align-items:center;font-size:17px;border-radius:12px}
+  .cal.today{box-shadow:0 0 0 2.5px var(--cobalt) inset;font-weight:700}
+  .dim{z-index:4}
+
+  html,body{height:100%}
+  body{background:#E9E4DA;color:#2B2118;display:flex;justify-content:center;align-items:flex-start;padding-block:20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));overflow-x:hidden}
+  #device{position:relative;background:#2B2118;border-radius:46px;padding:14px;box-shadow:0 20px 44px rgba(43,33,24,.28);flex:none}
+  #device.bare{background:none;padding:0;box-shadow:none;border-radius:0}
+  #app{width:390px;height:844px;transform-origin:0 0;position:relative;border-radius:32px;overflow:hidden}
+  #device.bare #app{border-radius:24px;box-shadow:0 0 0 2px #2B2118}
+  #toast{position:absolute;left:30px;right:30px;top:66px;z-index:9;background:#2B2118;color:#FFFCF3;border-radius:14px;padding:10px 14px;font-size:18px;text-align:center}
+  #demoBtn{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;font-family:"Gowun Dodum",system-ui,sans-serif;font-size:15px;background:#FFFCF3;color:#2B2118;border:2px solid #2B2118;border-radius:22px;min-height:44px;padding:0 16px;cursor:pointer;box-shadow:0 4px 12px rgba(43,33,24,.18)}
+  #demo{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:21;width:min(340px,calc(100vw - 32px));max-height:calc(100vh - 100px);overflow:auto;background:#FFFCF3;color:#2B2118;border:2px solid #2B2118;border-radius:18px;padding:14px;font-family:"Gowun Dodum",system-ui,sans-serif;box-shadow:0 12px 30px rgba(43,33,24,.25)}
+  #demo h2{font-family:"Gaegu",sans-serif;font-size:24px;margin:0}
+  #demo .dm-head{display:flex;justify-content:space-between;align-items:center}
+  #demo button{font-family:inherit;font-size:14px;color:#2B2118;background:#fff;border:1.5px solid #2B2118;border-radius:10px;min-height:40px;padding:4px 10px;cursor:pointer;text-align:left}
+  #demo button.on{background:#FFD93D}
+  #demo button.warn{border-color:#C2281B;color:#C2281B}
+  .dm-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .dm-label{font-size:13px;color:#6a5843;margin-top:12px;letter-spacing:.02em}
+  .dm-list{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+  .dm-list b{font-variant-numeric:tabular-nums}
+  .dm-note{font-size:12.5px;line-height:1.55;color:#6a5843;margin:12px 0 0}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="pencil" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.6 1.3" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="gr"/><feTurbulence type="turbulence" baseFrequency=".03" numOctaves="2" seed="8" result="w"/><feDisplacementMap in="gr" in2="w" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="wob" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="turbulence" baseFrequency=".04" numOctaves="2" seed="3" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="3.5" xChannelSelector="R" yChannelSelector="G"/></filter>
+<pattern id="hatch" width="5" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><line x1="0" y1="0" x2="0" y2="6" stroke="#2B2118" stroke-opacity=".11" stroke-width="1" stroke-linecap="round"/><line x1="2.5" y1="2" x2="2.5" y2="9" stroke="#fff" stroke-opacity=".34" stroke-width="1.3" stroke-linecap="round"/></pattern>
+<pattern id="hatchD" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="6" stroke="#2B2118" stroke-opacity=".12" stroke-width="1.4"/></pattern>
+</defs></svg>
+<div id="device"><div id="app"><main id="screen" class="phone" aria-live="polite"></main><div id="toast" role="status" hidden></div></div></div>
+<button type="button" id="demoBtn" data-act="demo" aria-controls="demo">시연 메뉴</button>
+<aside id="demo" hidden aria-label="시연 메뉴"><div class="dm-head"><h2>시연 메뉴</h2><button type="button" data-act="demoClose" aria-label="닫기">닫기</button></div><div id="demoBody"></div></aside>
+<script>
+// Shared style, defs and drawings for 볕들날 style A screens (based on options/A.html)
+const CSS = `
+  :root{--ink:#2B2118;--paper:#FFFCF3;--cobalt:#2F6FD6;--lemon:#FFD93D;--tomato:#E8452F;--leaf:#2E9E6B;--peach:#FFB88A;--sky:#BFE3FF;--sub:#5b4a38;--soft:#4a3b2c}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#e9e4da}
+  body{font-family:"Gaegu",sans-serif;color:var(--ink);word-break:keep-all}
+  .phone{width:390px;height:844px;margin:0;position:relative;overflow:hidden;background-color:var(--paper);
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .2 0 0 0 .11 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");}
+  p,h1,h2,h3{margin:0}
+  header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px 6px;height:58px}
+  .logo{font-size:26px;font-weight:700;letter-spacing:-.5px}
+  .back{display:flex;align-items:center;gap:4px;font-size:22px;font-weight:700;min-height:44px}
+  .pts{display:flex;align-items:center;gap:6px;font-size:20px;font-weight:700;min-height:44px}
+  .dots{display:flex;gap:8px;justify-content:center;padding:22px 0 0;height:44px}
+  .dots i{display:block;width:10px;height:10px;border-radius:50%;background:#E3D6C2}
+  .dots i.on{background:var(--ink);width:26px;border-radius:6px}
+  .skip{position:absolute;right:16px;top:10px;font-size:19px;color:var(--sub);min-height:44px;display:flex;align-items:center;padding:0 6px}
+  .q{font-size:30px;font-weight:700;line-height:1.2;text-align:center;margin:0 24px}
+  .qs{font-size:19px;line-height:1.35;text-align:center;color:var(--soft);margin:8px 28px 0}
+  .t{font-size:22px;font-weight:700}
+  .s{font-size:18px;line-height:1.35;color:var(--soft)}
+  .card{background:#fff;box-shadow:0 0 0 2px var(--ink) inset;border-radius:14px 20px 16px 22px;padding:12px 14px}
+  .btn{all:unset;box-sizing:border-box;display:flex;justify-content:center;align-items:center;min-height:54px;padding:0 18px;border-radius:16px 22px 14px 20px;font-size:23px;font-weight:700;background:var(--lemon);box-shadow:0 0 0 2.5px var(--ink) inset;text-align:center}
+  .btn.white{background:#fff}
+  .btn.link{background:none;box-shadow:none;font-size:20px;color:var(--sub);min-height:44px}
+  .bottom{position:absolute;left:20px;right:20px;bottom:24px;display:flex;flex-direction:column;gap:6px}
+  .chip{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:20px;background:#fff;box-shadow:0 0 0 2px var(--ink) inset;font-size:19px}
+  .chip.on{background:var(--sky)}
+  .tag{display:inline-flex;flex:none;white-space:nowrap;align-items:center;height:24px;padding:0 8px;border-radius:10px;background:#FFF1C9;font-size:16px;color:var(--soft)}
+  .row{display:flex;align-items:center;gap:12px}
+  .plus{margin-left:auto;font-size:19px;color:var(--sub);white-space:nowrap}
+  .tabs{position:absolute;left:0;right:0;bottom:0;height:72px;background:#fff;border-top:2px solid var(--ink);display:flex;justify-content:space-around;align-items:flex-start;padding-top:6px}
+  .tabs div{display:flex;flex-direction:column;align-items:center;font-size:16px;color:var(--sub);gap:0;min-width:64px}
+  .tabs div.on{color:var(--ink);font-weight:700}
+  .help{display:flex;justify-content:center;align-items:center;gap:8px;min-height:40px;font-size:18px}
+  .dim{position:absolute;inset:0;background:rgba(43,33,24,.5)}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--paper);border-top:2.5px solid var(--ink);border-radius:26px 30px 0 0;padding:20px 20px 24px}
+  .bubble{background:#fff;box-shadow:0 0 0 2px var(--ink) inset;border-radius:18px 22px 20px 6px;padding:10px 14px;font-size:20px;line-height:1.3}
+  .center{text-align:center}
+`;
+
+const FONT = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">`;
+
+const DEFS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="pencil" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.6 1.3" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="gr"/><feTurbulence type="turbulence" baseFrequency=".03" numOctaves="2" seed="8" result="w"/><feDisplacementMap in="gr" in2="w" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="wob" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="turbulence" baseFrequency=".04" numOctaves="2" seed="3" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="3.5" xChannelSelector="R" yChannelSelector="G"/></filter>
+<pattern id="hatch" width="5" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><line x1="0" y1="0" x2="0" y2="6" stroke="#2B2118" stroke-opacity=".11" stroke-width="1" stroke-linecap="round"/><line x1="2.5" y1="2" x2="2.5" y2="9" stroke="#fff" stroke-opacity=".34" stroke-width="1.3" stroke-linecap="round"/></pattern>
+<pattern id="hatchD" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="6" stroke="#2B2118" stroke-opacity=".12" stroke-width="1.4"/></pattern>
+</defs></svg>`;
+
+const INK = '#2B2118';
+// fills drawn with pencil grain, outlines with wobble
+const ink = (fills, strokes, sw = 2) => `<g filter="url(#pencil)">${fills}</g><g filter="url(#wob)" fill="none" stroke="${INK}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${strokes}</g>`;
+const svg = (w, h, inner, label, extra = '') => `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'} ${extra}>${inner}</svg>`;
+
+// 몽실이 centred at (x,y), body 124x108 at s=1
+function mong({ x = 0, y = 0, s = 1, hat = true, mug = false, mood = 'smile', wave = false, scarf = false, steam = true } = {}) {
+  const eyes = {
+    smile: `<g fill="${INK}"><ellipse cx="-20" cy="-2" rx="4.5" ry="6"/><ellipse cx="20" cy="-2" rx="4.5" ry="6"/></g><g fill="#fff"><circle cx="-18.5" cy="-4.5" r="1.6"/><circle cx="21.5" cy="-4.5" r="1.6"/></g>`,
+    happy: '', sleepy: '', calm: '',
+  }[mood];
+  const face = {
+    smile: `<path d="M-7 16c4 4 10 4 14 0"/>`,
+    happy: `<path d="M-27 0c3-6 10-6 13 0M14 0c3-6 10-6 13 0"/><path d="M-9 12c2 10 16 10 18 0z" fill="#E8452F"/>`,
+    sleepy: `<path d="M-26 0c4 3 9 3 12 0M14 0c4 3 9 3 12 0"/><ellipse cx="0" cy="16" rx="3.5" ry="2.5"/>`,
+    calm: `<path d="M-26-1c4 4 9 4 12 0M14-1c4 4 9 4 12 0"/><path d="M-7 15c4 4 10 4 14 0"/>`,
+  }[mood];
+  const hatF = hat ? `<path d="M-52-32c4-36 38-52 64-46 26 4 44 26 42 48-30-12-74-14-106-2z" fill="#E8452F"/><rect x="-56" y="-38" width="112" height="16" rx="8" fill="#fff"/><circle cx="16" cy="-82" r="11" fill="#fff"/>` : '';
+  const hatS = hat ? `<path d="M-52-32c4-36 38-52 64-46 26 4 44 26 42 48"/><rect x="-56" y="-38" width="112" height="16" rx="8"/><circle cx="16" cy="-82" r="11"/>` : '';
+  const body = hat ? `<path d="M-56-18c-6 30 8 66 56 72 48 4 66-30 62-70"/>` : `<ellipse cx="0" cy="0" rx="62" ry="54"/>`;
+  const scarfF = scarf ? `<path d="M-52 26c30 14 74 14 104 0v13c-30 14-74 14-104 0z" fill="#2E9E6B"/><path d="M26 38l6 26 14-4-8-26z" fill="#2E9E6B"/>` : '';
+  const scarfS = scarf ? `<path d="M-52 26c30 14 74 14 104 0v13c-30 14-74 14-104 0z"/><path d="M26 38l6 26 14-4-8-26"/><path d="M-30 32v12M-10 36v12M10 36v12" stroke="#fff" stroke-width="3"/>` : '';
+  const mugF = mug ? `<path d="M-18 32h38v12c0 10-8 16-19 16s-19-6-19-16z" fill="#2F6FD6"/><ellipse cx="1" cy="32" rx="19" ry="4.5" fill="#9A5A32"/><circle cx="-8" cy="44" r="2.6" fill="#fff"/><circle cx="4" cy="50" r="2.6" fill="#fff"/><circle cx="12" cy="40" r="2.6" fill="#fff"/>` : '';
+  const mugS = mug ? `<path d="M-18 32v12c0 10 8 16 19 16s19-6 19-16V32"/><ellipse cx="1" cy="32" rx="19" ry="4.5"/><path d="M20 36c11-3 14 13 0 14"/><path d="M-34 40c6 4 12 4 18-1M46 38c-6 6-14 7-26 2"/>` : '';
+  const steamS = mug && steam ? `<g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" filter="url(#wob)"><path d="M-6 26c-3-3 3-5 0-8M2 26c-3-3 3-5 0-8M10 26c-3-3 3-5 0-8"/></g>` : '';
+  const waveF = wave ? `<ellipse cx="74" cy="-22" rx="10" ry="9" fill="#FFD93D"/>` : '';
+  const waveS = wave ? `<path d="M58 4c8-6 12-14 12-20"/><ellipse cx="74" cy="-22" rx="10" ry="9"/><path d="M66-38l4 6M78-40l-1 7M88-32l-6 5" stroke-width="1.8"/>` : '';
+  return `<g transform="translate(${x} ${y}) scale(${s})">
+  <ellipse cx="4" cy="4" rx="59" ry="51" fill="#FFE57A"/>
+  <g filter="url(#pencil)"><ellipse cx="0" cy="0" rx="62" ry="54" fill="#FFD93D"/>${hatF}<ellipse cx="-28" cy="12" rx="10" ry="6" fill="#FF8FA3"/><ellipse cx="28" cy="12" rx="10" ry="6" fill="#FF8FA3"/>${scarfF}${mugF}${waveF}</g>
+  <ellipse cx="0" cy="0" rx="62" ry="54" fill="url(#hatch)" filter="url(#wob)"/>
+  <g filter="url(#wob)" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${body}${hatS}${face}${scarfS}${mugS}${waveS}</g>
+  ${steamS}${eyes}
+</g>`;
+}
+
+// small icons (drawn in a 30x30 box unless noted)
+const sun = (sz = 30) => svg(sz, sz, `<g transform="scale(${sz / 30})">${ink('<circle cx="15" cy="15" r="9" fill="#FFD93D"/>', '<circle cx="15" cy="15" r="9"/><path d="M15 1v3M15 26v3M1 15h3M26 15h3M5 5l2 2M23 23l2 2M25 5l-2 2M5 25l2-2"/>')}</g>`);
+const heart = () => svg(22, 22, `<g filter="url(#wob)" fill="#FF8FA3" stroke="${INK}" stroke-width="1.8"><path d="M11 19C4 14 2 10 3.5 7 5 4 9 4 11 7c2-3 6-3 7.5 0C20 10 18 14 11 19z"/></g>`);
+const circleBox = (on = false) => svg(30, 30, `<g filter="url(#wob)" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"><circle cx="15" cy="15" r="12" ${on ? 'fill="#FFF1C9"' : ''}/>${on ? '<path d="M8 15l5 6 10-13" stroke="#2E9E6B" stroke-width="3.2"/>' : ''}</g>`);
+const chevron = (dir = 'left') => svg(24, 24, `<g filter="url(#wob)" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${dir === 'left' ? 'M15 5l-7 7 7 7' : dir === 'up' ? 'M5 15l7-7 7 7' : dir === 'down' ? 'M5 9l7 7 7-7' : 'M9 5l7 7-7 7'}"/></g>`);
+const lock = () => svg(22, 22, ink('<rect x="4" y="10" width="14" height="10" rx="2" fill="#FFD93D"/>', '<rect x="4" y="10" width="14" height="10" rx="2"/><path d="M7 10V7a4 4 0 0 1 8 0v3"/>', 1.8));
+
+// scene icons 56x56
+const ICON = {
+  window: ink('<rect x="8" y="8" width="40" height="38" rx="3" fill="#BFE3FF"/><circle cx="38" cy="18" r="6" fill="#FFD93D"/><path d="M4 6h10v44H4zM42 6h10v44H42z" fill="#E8452F"/>', '<rect x="8" y="8" width="40" height="38" rx="3"/><path d="M28 8v38M8 27h40"/><path d="M4 6h10v44H4zM42 6h10v44H42z"/><path d="M4 50h48"/>'),
+  door: ink('<rect x="14" y="8" width="26" height="42" rx="3" fill="#3FC1D9"/><rect x="42" y="26" width="10" height="10" fill="#E8452F"/>', '<rect x="14" y="8" width="26" height="42" rx="3"/><circle cx="34" cy="30" r="2"/><rect x="42" y="26" width="10" height="10"/><path d="M47 36v14M4 50h50"/>'),
+  town: ink('<path d="M6 26l12-12 12 12z" fill="#E8452F"/><rect x="8" y="26" width="20" height="22" fill="#FFE7C2"/><rect x="30" y="20" width="22" height="28" fill="#fff"/><path d="M30 20h22v6H30z" fill="#2EC4B6"/>', '<path d="M6 26l12-12 12 12"/><rect x="8" y="26" width="20" height="22"/><rect x="30" y="20" width="22" height="28"/><path d="M30 26h22M38 48v-12h8v12M4 48h50"/>'),
+  tree: ink('<circle cx="28" cy="22" r="16" fill="#2E9E6B"/><rect x="25" y="34" width="6" height="16" fill="#9A5A32"/>', '<circle cx="28" cy="22" r="16"/><path d="M25 50V36h6v14M4 50h48M18 20c4-4 8-4 10 0"/>'),
+  steps: ink('<path d="M14 10c6-2 10 4 9 12s-4 12-9 11-7-6-6-12 2-10 6-11z" fill="#FFD93D"/><path d="M34 22c6-2 10 4 9 12s-4 12-9 11-7-6-6-12 2-10 6-11z" fill="#FFD93D"/>', '<path d="M14 10c6-2 10 4 9 12s-4 12-9 11-7-6-6-12 2-10 6-11zM34 22c6-2 10 4 9 12s-4 12-9 11-7-6-6-12 2-10 6-11z"/>'),
+  tap: ink('<circle cx="28" cy="28" r="18" fill="#FFF1C9"/>', '<circle cx="28" cy="28" r="18"/><path d="M19 28l7 8 12-16" stroke="#2E9E6B" stroke-width="3.4"/>'),
+  camera: ink('<rect x="6" y="16" width="44" height="30" rx="5" fill="#BFE3FF"/><circle cx="28" cy="31" r="9" fill="#fff"/>', '<rect x="6" y="16" width="44" height="30" rx="5"/><path d="M18 16l4-6h12l4 6"/><circle cx="28" cy="31" r="9"/>'),
+  receipt: ink('<path d="M12 6h32v44l-5-4-5 4-6-4-5 4-6-4-5 4z" fill="#fff"/>', '<path d="M12 6h32v44l-5-4-5 4-6-4-5 4-6-4-5 4z"/><path d="M18 16h20M18 24h20M18 32h12"/>'),
+  pin: ink('<path d="M28 50C16 36 12 28 12 22a16 16 0 0 1 32 0c0 6-4 14-16 28z" fill="#E8452F"/><circle cx="28" cy="22" r="6" fill="#fff"/>', '<path d="M28 50C16 36 12 28 12 22a16 16 0 0 1 32 0c0 6-4 14-16 28z"/><circle cx="28" cy="22" r="6"/>'),
+  card: ink('<rect x="8" y="10" width="30" height="40" rx="5" fill="#BFE3FF" transform="rotate(-10 23 30)"/><rect x="18" y="8" width="30" height="40" rx="5" fill="#FFD93D"/><circle cx="33" cy="28" r="7" fill="#fff"/>', '<rect x="8" y="10" width="30" height="40" rx="5" transform="rotate(-10 23 30)"/><rect x="18" y="8" width="30" height="40" rx="5"/><path d="M29 28c2-3 6-3 8 0"/>'),
+  moon: ink('<path d="M36 8a20 20 0 1 0 14 30A16 16 0 0 1 36 8z" fill="#FFE57A"/>', '<path d="M36 8a20 20 0 1 0 14 30A16 16 0 0 1 36 8z"/><path d="M18 30c2 2 5 2 7 0"/>'),
+};
+const icon = (k, sz = 56) => svg(sz, sz, `<g transform="scale(${sz / 56})">${ICON[k]}</g>`);
+
+// weather pieces (조각) 80x80
+const PIECE = {
+  snow: ink('<circle cx="40" cy="40" r="30" fill="#E6F4FF"/>', '<circle cx="40" cy="40" r="30" stroke-dasharray="4 5" stroke-width="1.6"/><path d="M40 14v52M18 27l44 26M18 53l44-26M40 22l-6-6M40 22l6-6M40 58l-6 6M40 58l6 6M24 30l-8-2M56 50l8 2M24 50l-8 2M56 30l8-2" stroke="#2F6FD6" stroke-width="3"/>'),
+  cloud: ink('<path d="M14 52c-8 0-10-14 0-16 0-12 16-16 22-8 6-12 26-8 26 6 10 0 12 18 0 18z" fill="#fff"/>', '<path d="M14 52c-8 0-10-14 0-16 0-12 16-16 22-8 6-12 26-8 26 6 10 0 12 18 0 18z"/><path d="M30 44c2 2 5 2 7 0M45 44c2 2 5 2 7 0"/>'),
+  q: ink('<circle cx="40" cy="40" r="28" fill="#EFE6D6"/>', '<circle cx="40" cy="40" r="28" stroke="#B9A88F" stroke-dasharray="5 5"/><path d="M32 32c0-10 16-10 16 0 0 6-8 6-8 13M40 54v1" stroke="#B9A88F" stroke-width="3"/>'),
+};
+const piece = (k, sz = 80) => svg(sz, sz, `<g transform="scale(${sz / 80})">${PIECE[k]}</g>`);
+
+// mood faces 52x52
+const MOODC = ['#B9C7D9', '#CFE0F0', '#FFF1C9', '#FFE57A', '#FFD93D'];
+const moodFace = (i, sz = 52) => {
+  const m = ['M18 36c4-5 12-5 16 0', 'M18 35c4-3 12-3 16 0', 'M18 34h16', 'M18 32c4 4 12 4 16 0', 'M16 31c4 7 16 7 20 0z'][i];
+  return svg(sz, sz, `<g transform="scale(${sz / 52})">${ink(`<circle cx="26" cy="26" r="22" fill="${MOODC[i]}"/>`, `<circle cx="26" cy="26" r="22"/><circle cx="19" cy="22" r="1.6" fill="${INK}"/><circle cx="33" cy="22" r="1.6" fill="${INK}"/><path d="${m}" ${i === 4 ? 'fill="#E8452F"' : ''}/>`)}</g>`);
+};
+
+const tabs = (on) => `<nav class="tabs">${[['홈', 'window'], ['기록', 'card'], ['도감', 'snowp'], ['꾸미기', 'shirt']].map(([l, k]) => {
+  const ic = k === 'snowp' ? svg(32, 32, `<g transform="scale(.4)">${PIECE.snow}</g>`) : k === 'shirt' ? svg(32, 32, ink('<path d="M10 6l-7 6 4 6 3-2v12h12V16l3 2 4-6-7-6c-2 3-10 3-12 0z" fill="#E8452F"/>', '<path d="M10 6l-7 6 4 6 3-2v12h12V16l3 2 4-6-7-6c-2 3-10 3-12 0z"/>', 1.8)) : k === 'card' ? svg(32, 32, ink('<rect x="5" y="7" width="22" height="20" rx="3" fill="#BFE3FF"/>', '<rect x="5" y="7" width="22" height="20" rx="3"/><path d="M5 13h22M11 4v6M21 4v6"/>', 1.8)) : svg(32, 32, `<g transform="scale(.57)">${ICON.window}</g>`);
+  return `<div class="${l === on ? 'on' : ''}">${ic}<span>${l}</span></div>`;
+}).join('')}</nav>`;
+
+const header = (left = 'logo', stars = '120') => `<header>${left === 'logo' ? '<div class="logo">볕들날</div>' : `<div class="back">${chevron('left')}<span>${left}</span></div>`}<div class="pts" aria-label="모은 볕 ${stars}">${sun()}<span>볕 ${stars}</span></div></header>`;
+const dots = (n) => `<div class="dots">${[1, 2, 3, 4, 5, 6].map(i => `<i class="${i === n ? 'on' : ''}"></i>`).join('')}</div>`;
+const help = () => `<div class="help">${heart()}<span>마음이 힘든 날엔 1577-0199, 109</span></div>`;
+
+const page = (title, body, opts = {}) => `<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>볕들날 A · ${title}</title>${FONT}<style>${CSS}${opts.css || ''}</style></head>
+<body><div class="phone"${opts.bg ? ` style="background:${opts.bg}"` : ''}>${DEFS}
+${body}
+</div></body></html>`;
+
+
+const ITEMS = {
+  scarf: '<path d="M8 22c14 8 34 8 48 0v10c-14 8-34 8-48 0z" fill="#2E9E6B"/><path d="M40 32l4 20 10-3-6-20z" fill="#2E9E6B"/>',
+  scarfS: '<path d="M8 22c14 8 34 8 48 0v10c-14 8-34 8-48 0zM40 32l4 20 10-3-6-20"/>',
+  hat: '<path d="M10 40c2-22 18-30 26-28 14 2 20 16 18 28z" fill="#E8452F"/><rect x="8" y="36" width="48" height="10" rx="5" fill="#fff"/><circle cx="36" cy="10" r="6" fill="#fff"/>',
+  hatS: '<path d="M10 40c2-22 18-30 26-28 14 2 20 16 18 28"/><rect x="8" y="36" width="48" height="10" rx="5"/><circle cx="36" cy="10" r="6"/>',
+  mitten: '<path d="M14 50V24c0-10 16-12 18-2l2 6 6-6c4-4 10 2 6 6l-8 10v12z" fill="#FF8FA3"/>',
+  mittenS: '<path d="M14 50V24c0-10 16-12 18-2l2 6 6-6c4-4 10 2 6 6l-8 10v12zM14 44h24"/>',
+  ear: '<circle cx="14" cy="34" r="9" fill="#FFB88A"/><circle cx="50" cy="34" r="9" fill="#FFB88A"/>',
+  earS: '<path d="M14 26c0-22 36-22 36 0"/><circle cx="14" cy="34" r="9"/><circle cx="50" cy="34" r="9"/>',
+  rain: '<path d="M10 52c0-26 10-40 22-40s22 14 22 40z" fill="#FFD93D"/>',
+  rainS: '<path d="M10 52c0-26 10-40 22-40s22 14 22 40zM32 12v-4M24 30h16"/>',
+  vest: '<path d="M18 10l-8 8v34h44V18l-8-8-6 10h-16z" fill="#3FC1D9"/>',
+  vestS: '<path d="M18 10l-8 8v34h44V18l-8-8-6 10h-16zM32 20v32"/>',
+  plant: '<path d="M30 30c-6-14 2-22 8-24-2 10 2 16-2 24zM34 30c2-12 14-18 20-14-6 6-8 12-18 16z" fill="#2E9E6B"/><path d="M18 30h28l-4 22H22z" fill="#3FC1D9"/>',
+  plantS: '<path d="M18 30h28l-4 22H22z"/>',
+  lamp: '<path d="M20 10h24l8 18H12z" fill="#FFD93D"/><rect x="22" y="48" width="20" height="6" rx="2" fill="#9A5A32"/>',
+  lampS: '<path d="M20 10h24l8 18H12zM32 28v20M22 48h20v6H22z"/>',
+  rug: '<ellipse cx="32" cy="36" rx="28" ry="14" fill="#FF8FA3"/><ellipse cx="32" cy="36" rx="16" ry="7" fill="#FFF1C9"/>',
+  rugS: '<ellipse cx="32" cy="36" rx="28" ry="14"/><ellipse cx="32" cy="36" rx="16" ry="7"/>',
+  lights: '<circle cx="12" cy="24" r="5" fill="#FFD93D"/><circle cx="26" cy="32" r="5" fill="#FF8FA3"/><circle cx="40" cy="32" r="5" fill="#3FC1D9"/><circle cx="54" cy="24" r="5" fill="#FFD93D"/>',
+  lightsS: '<path d="M4 14c16 20 40 20 56 0"/><circle cx="12" cy="24" r="5"/><circle cx="26" cy="32" r="5"/><circle cx="40" cy="32" r="5"/><circle cx="54" cy="24" r="5"/>',
+  cushion: '<rect x="8" y="22" width="48" height="26" rx="10" fill="#FFB88A"/>',
+  cushionS: '<rect x="8" y="22" width="48" height="26" rx="10"/><path d="M20 35h24"/>',
+  snowman: '<circle cx="32" cy="40" r="13" fill="#fff"/><circle cx="32" cy="20" r="9" fill="#fff"/><path d="M32 21l8 2-8 1z" fill="#FF9F1C"/>',
+  snowmanS: '<circle cx="32" cy="40" r="13"/><circle cx="32" cy="20" r="9"/>',
+};
+// ───── 볕들날 prototype app (browser). Drawing helpers from lib.js are inlined above this file at build time.
+const SCENE_A = " <g filter=\"url(#pencil)\"> <rect x=\"0\" y=\"0\" width=\"390\" height=\"350\" fill=\"#FFB88A\"/> </g> <rect x=\"0\" y=\"0\" width=\"390\" height=\"350\" fill=\"url(#hatchD)\" filter=\"url(#wob)\"/> <g filter=\"url(#pencil)\"> <rect x=\"58\" y=\"22\" width=\"274\" height=\"226\" rx=\"6\" fill=\"#BFE3FF\"/> <circle cx=\"282\" cy=\"70\" r=\"30\" fill=\"#FFD93D\"/> <path d=\"M220 86c0-16 18-24 30-16 6-16 34-16 40 2 16-2 26 10 22 22H222c-4 0-2-8-2-8z\" fill=\"#fff\"/> <path d=\"M78 120c2-12 18-16 26-8 6-12 28-10 30 4 12 0 18 8 14 16H82c-6 0-6-8-4-12z\" fill=\"#fff\"/> <path d=\"M58 210l30-26 30 26z\" fill=\"#E8452F\"/> <rect x=\"64\" y=\"208\" width=\"48\" height=\"40\" fill=\"#FFE7C2\"/> <path d=\"M128 202l38-30 38 30z\" fill=\"#2E9E6B\"/> <rect x=\"136\" y=\"200\" width=\"60\" height=\"48\" fill=\"#FFF3D9\"/> <path d=\"M232 214l30-22 30 22z\" fill=\"#2F6FD6\"/> <rect x=\"238\" y=\"212\" width=\"48\" height=\"36\" fill=\"#FFE7C2\"/> <path d=\"M58 236c40-10 90-6 140 2s100 2 134-6v16H58z\" fill=\"#fff\"/> </g> <g filter=\"url(#wob)\" fill=\"none\" stroke=\"#2B2118\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"> <path d=\"M58 210l30-26 30 26M128 202l38-30 38 30M232 214l30-22 30 22\"/> <path d=\"M220 86c0-16 18-24 30-16 6-16 34-16 40 2 16-2 26 10 22 22H222\"/> </g> <rect x=\"58\" y=\"22\" width=\"274\" height=\"226\" fill=\"url(#hatch)\" opacity=\".6\" filter=\"url(#wob)\"/> <g fill=\"#fff\" stroke=\"#2B2118\" stroke-width=\"1\" filter=\"url(#wob)\"> <circle cx=\"100\" cy=\"60\" r=\"3.5\"/><circle cx=\"150\" cy=\"44\" r=\"3\"/><circle cx=\"190\" cy=\"74\" r=\"4\"/> <circle cx=\"130\" cy=\"150\" r=\"3\"/><circle cx=\"210\" cy=\"140\" r=\"3.5\"/><circle cx=\"300\" cy=\"150\" r=\"3\"/> <circle cx=\"250\" cy=\"176\" r=\"3.5\"/><circle cx=\"90\" cy=\"170\" r=\"3\"/><circle cx=\"320\" cy=\"118\" r=\"3\"/> </g> <g filter=\"url(#pencil)\" fill=\"#2F6FD6\"> <path d=\"M44 10h302v252H44zM58 22v226h274V22z\" fill-rule=\"evenodd\"/> <rect x=\"190\" y=\"22\" width=\"10\" height=\"226\"/> <rect x=\"58\" y=\"128\" width=\"274\" height=\"9\"/> </g> <path d=\"M44 10h302v252H44zM58 22v226h274V22z\" fill=\"url(#hatch)\" fill-rule=\"evenodd\" filter=\"url(#wob)\"/> <g filter=\"url(#wob)\" fill=\"none\" stroke=\"#2B2118\" stroke-width=\"2.2\" stroke-linejoin=\"round\"> <rect x=\"44\" y=\"10\" width=\"302\" height=\"252\" rx=\"4\"/> <rect x=\"58\" y=\"22\" width=\"274\" height=\"226\" rx=\"3\"/> </g> <g filter=\"url(#pencil)\"> <path d=\"M30 0h70c-6 60 4 120-14 170-8 30 6 60 0 92H30z\" fill=\"#E8452F\"/> <path d=\"M300 0h60v262h-44c10-40-4-80 4-120 6-40-24-90-20-142z\" fill=\"#E8452F\"/> </g> <path d=\"M30 0h70c-6 60 4 120-14 170-8 30 6 60 0 92H30zM300 0h60v262h-44c10-40-4-80 4-120 6-40-24-90-20-142z\" fill=\"url(#hatch)\" filter=\"url(#wob)\"/> <g fill=\"#fff\" opacity=\".55\" filter=\"url(#wob)\"> <path d=\"M44 0h8v262h-8zM64 0h8c-2 60 0 120-8 170v-170zM330 0h8v262h-8zM346 0h8v262h-8z\"/> </g> <g filter=\"url(#wob)\" fill=\"none\" stroke=\"#2B2118\" stroke-width=\"2\" stroke-linecap=\"round\"> <path d=\"M100 0c-6 60 4 120-14 170-8 30 6 60 0 92M300 0c-4 52 26 102 20 142-8 40 6 80-4 120\"/> </g> <g filter=\"url(#pencil)\"><rect x=\"14\" y=\"2\" width=\"362\" height=\"8\" rx=\"4\" fill=\"#2E9E6B\"/><circle cx=\"16\" cy=\"6\" r=\"7\" fill=\"#FFD93D\"/><circle cx=\"374\" cy=\"6\" r=\"7\" fill=\"#FFD93D\"/></g> <g filter=\"url(#wob)\" fill=\"none\" stroke=\"#2B2118\" stroke-width=\"2\"><rect x=\"14\" y=\"2\" width=\"362\" height=\"8\" rx=\"4\"/><circle cx=\"16\" cy=\"6\" r=\"7\"/><circle cx=\"374\" cy=\"6\" r=\"7\"/></g> <g filter=\"url(#pencil)\" fill=\"#FFD93D\"> <path d=\"M28 162c20 8 42 8 62 0v12c-20 8-42 8-62 0z\"/> <path d=\"M316 164c16 8 32 8 46 0v12c-14 8-30 8-46 0z\"/> </g> <g filter=\"url(#wob)\" fill=\"none\" stroke=\"#2B2118\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"> <path d=\"M28 162c20 8 42 8 62 0v12c-20 8-42 8-62 0z\"/> <path d=\"M90 168c8-8 16-6 14 0s-8 8-14 0zM90 168c6 6 6 14 2 18M90 168c8 4 12 10 12 16\"/> <path d=\"M316 164c16 8 32 8 46 0v12c-14 8-30 8-46 0z\"/> <path d=\"M316 170c-8-8-16-6-14 0s8 8 14 0zM316 170c-6 6-6 14-2 18\"/> </g> <g filter=\"url(#pencil)\"><rect x=\"20\" y=\"258\" width=\"350\" height=\"24\" rx=\"5\" fill=\"#F29E4C\"/></g> <rect x=\"20\" y=\"258\" width=\"350\" height=\"24\" rx=\"5\" fill=\"url(#hatch)\" filter=\"url(#wob)\"/> <g filter=\"url(#wob)\"><rect x=\"20\" y=\"258\" width=\"350\" height=\"24\" rx=\"5\" fill=\"none\" stroke=\"#2B2118\" stroke-width=\"2.2\"/></g> <g filter=\"url(#pencil)\"> <path d=\"M296 218c-8-24 4-40 12-44-2 16 4 26-2 44zM312 220c2-22 20-34 30-30-8 10-12 22-26 30zM300 222c-14-12-26-10-32-4 10 4 18 6 32 4z\" fill=\"#2E9E6B\"/> <path d=\"M288 222h42l-6 36h-30z\" fill=\"#3FC1D9\"/> </g> <g filter=\"url(#wob)\" fill=\"none\" stroke=\"#2B2118\" stroke-width=\"2\" stroke-linejoin=\"round\"><path d=\"M288 222h42l-6 36h-30z\"/></g> ", SCENE_B = " <g fill=\"#E8452F\" opacity=\".5\" filter=\"url(#wob)\"> <circle cx=\"40\" cy=\"316\" r=\"4\"/><circle cx=\"110\" cy=\"330\" r=\"4\"/><circle cx=\"190\" cy=\"314\" r=\"4\"/><circle cx=\"270\" cy=\"332\" r=\"4\"/><circle cx=\"350\" cy=\"316\" r=\"4\"/> </g> ";
+const LEVELS = ['창가', '집 앞', '동네', '자연'];
+const HOW = { tap: '한 번 탭', photo: '사진 (선택)', steps: '걸음 수로 확인', receipt: '영수증으로 확인' };
+const MISSIONS = [
+  { id: 'curtain', name: '커튼 활짝 걷기', lv: 0, how: 'tap' },
+  { id: 'sky', name: '창문 열고 하늘 1분 보기', lv: 0, how: 'tap' },
+  { id: 'tea', name: '창가에서 따뜻한 차 끓이기', lv: 0, how: 'photo' },
+  { id: 'cook', name: '창가에서 간단한 요리하기', lv: 0, how: 'photo' },
+  { id: 'mail', name: '우편함 확인하기', lv: 1, how: 'steps' },
+  { id: 'trash', name: '쓰레기 버리러 나가기', lv: 1, how: 'steps' },
+  { id: 'store', name: '편의점 다녀오기', lv: 2, how: 'receipt' },
+  { id: 'walk', name: '동네 한 바퀴', lv: 2, how: 'steps' },
+  { id: 'park', name: '공원 산책', lv: 3, how: 'steps' },
+  { id: 'plant', name: '식물 관찰하기', lv: 3, how: 'photo' },
+];
+const MID = Object.fromEntries(MISSIONS.map(m => [m.id, m]));
+// 예시 값 (기획서에 숫자가 없어서 시연용으로만 씀)
+const EX = { mission: 10, morning: 5, cardRate: 50, startCards: 3, askEvery: 3 };
+const SHOP = {
+  clothes: [['hat', '털모자', 0], ['scarf', '목도리', 40], ['mitten', '벙어리장갑', 60], ['ear', '귀마개', 50], ['rain', '우비', 80], ['vest', '털조끼', 70]],
+  home: [['plant', '화분', 0], ['lights', '줄전구', 0], ['lamp', '스탠드', 60], ['rug', '러그', 50], ['cushion', '창가 쿠션', 40], ['snowman', '눈사람', 90]],
+};
+const ITEMNAME = Object.fromEntries([...SHOP.clothes, ...SHOP.home].map(([k, n, p]) => [k, { n, p }]));
+const MOODS = ['무거워요', '처져요', '그저 그래요', '괜찮아요', '좋아요'];
+
+const seedHistory = () => {
+  const h = {}; const moods = [3, 2, 3, 4, 3, 2, 3, 4, 3, 3, 4, 2, 3, 4, 3];
+  [2, 3, 5, 9, 10, 12, 13, 16, 18, 19, 23, 24, 26, 27, 30].forEach((d, i) => h['11-' + d] = { t: 'out', mood: moods[i] });
+  [6, 20].forEach(d => h['11-' + d] = { t: 'rest' });
+  return h;
+};
+const fresh = () => ({
+  v: 3, screen: '0-1', back: [], onboarded: false, wakeH: 7, wakeM: 30, range: 0, chips: ['짧게 자주'], perm: { loc: null, steps: null },
+  stars: 120, cards: 0, level: 0, askAt: EX.askEvery, totalDone: 0, day: 1,
+  today: { chosen: [], done: [], mood: null, piece: false, share: false },
+  history: seedHistory(), pieces: { cloud: '11월 ○일 · 흐린 오후 (예시)' }, owned: ['hat', 'plant', 'lights'], equip: { scarf: false },
+  morning: null, calMonth: 12, shopTab: 'clothes', shopSel: 'scarf', qty: 1, last: null, dexTab: '날씨', dexSel: 'snow', sheet: null, toast: '',
+});
+let S;
+const KEY = 'bjeot-proto-a';
+try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
+if (!S || S.v !== 3) S = fresh();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
+
+const isMorning = () => S.morning !== null ? S.morning : (() => { const h = new Date().getHours(); return h >= S.wakeH && h < 12; })();
+const M = (o) => mong({ scarf: S.equip.scarf, ...o });
+const B = (act, label, cls = '', extra = '') => `<button type="button" class="btn ${cls}" data-act="${act}" ${extra}>${label}</button>`;
+const hdr = (back) => `<header>${back ? `<button type="button" class="back" data-act="back">${chevron('left')}<span>${back}</span></button>` : '<div class="logo">볕들날</div>'}<div class="pts" aria-label="모은 볕 ${S.stars}">${sun()}<span>볕 ${S.stars}</span></div></header>`;
+const TABS = [['홈', 'home', '1-2'], ['기록', 'cal', '2-5'], ['도감', 'dex', '3-1'], ['꾸미기', 'shop', '4-1']];
+const tabbar = (on) => `<nav class="tabs" aria-label="메뉴">${TABS.map(([l, k, s]) => {
+  const ic = k === 'dex' ? svg(32, 32, `<g transform="scale(.4)">${PIECE.snow}</g>`) : k === 'shop' ? svg(32, 32, ink('<path d="M10 6l-7 6 4 6 3-2v12h12V16l3 2 4-6-7-6c-2 3-10 3-12 0z" fill="#E8452F"/>', '<path d="M10 6l-7 6 4 6 3-2v12h12V16l3 2 4-6-7-6c-2 3-10 3-12 0z"/>', 1.8)) : k === 'cal' ? svg(32, 32, ink('<rect x="5" y="7" width="22" height="20" rx="3" fill="#BFE3FF"/>', '<rect x="5" y="7" width="22" height="20" rx="3"/><path d="M5 13h22M11 4v6M21 4v6"/>', 1.8)) : svg(32, 32, `<g transform="scale(.57)">${ICON.window}</g>`);
+  return `<button type="button" class="tab ${l === on ? 'on' : ''}" data-act="tab:${s}" ${l === on ? 'aria-current="page"' : ''}>${ic}<span>${l}</span></button>`;
+}).join('')}</nav>`;
+const dotsN = (n) => `<div class="dots" aria-label="6단계 중 ${n}단계">${[1, 2, 3, 4, 5, 6].map(i => `<i class="${i === n ? 'on' : ''}"></i>`).join('')}</div>`;
+const snowDots = (pts) => `<g fill="#fff" stroke="${INK}" stroke-width="1" filter="url(#wob)">${pts.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r || 3}"/>`).join('')}</g>`;
+const sparkles = (pts) => `<g filter="url(#wob)" fill="#FFF7B0" stroke="${INK}" stroke-width="1.4">${pts.map(([x, y, s]) => `<path transform="translate(${x} ${y}) scale(${s || 1})" d="M0-9C1-2 2-1 9 0 2 1 1 2 0 9-1 2-2 1-9 0-2-1-1-2 0-9z"/>`).join('')}</g>`;
+const helpLine = () => `<div class="help">${heart()}<span>마음이 힘든 날엔 1577-0199, 109</span></div>`;
+const tagRow = (m, sub) => `<div class="row" style="gap:6px;margin-top:2px"><span class="tag">${LEVELS[m.lv]}</span><span style="font-size:16px;color:var(--sub)">${sub || HOW[m.how]}</span></div>`;
+const avail = () => MISSIONS.filter(m => m.lv <= S.level);
+const remaining = () => S.today.chosen.filter(id => !S.today.done.includes(id));
+const pathRow = () => `<div class="row" style="gap:6px;font-size:18px;color:var(--sub);flex-wrap:wrap">${LEVELS.map((l, i) => i <= S.level ? `<b style="color:${i === S.level ? 'var(--cobalt)' : 'var(--ink)'}">${l}</b>` : `<span class="row" style="gap:2px">${l} ${lock()}</span>`).join(' → ')}</div>`;
+const nextLevelEx = (lv) => MISSIONS.filter(m => m.lv === lv).map(m => m.name).join(' · ');
+
+const V = {};
+// ───── 0 온보딩
+V['0-1'] = () => `${dotsN(1)}
+<div style="margin-top:14px">${svg(390, 330, `${ink('<circle cx="195" cy="160" r="140" fill="#BFE3FF"/><circle cx="290" cy="80" r="26" fill="#FFD93D"/><path d="M70 230c40-14 90-10 130-2s90 6 120-8v40H70z" fill="#fff"/>', '<circle cx="195" cy="160" r="140"/>')}${snowDots([[110, 90], [160, 60, 3.5], [240, 110], [120, 170], [300, 170, 3.5], [270, 230]])}${M({ x: 190, y: 200, s: 1.25, wave: true })}`, '몽실이가 손을 흔들며 인사해요')}</div>
+<div class="bubble" style="margin:-8px 40px 0;text-align:center;font-size:24px;font-weight:700">안녕! 나는 몽실이야.</div>
+<p class="qs" style="margin-top:16px;font-size:21px;color:var(--ink)">추운 계절, 해를 조금씩 모으면서<br>같이 겨울을 나 볼래요?</p>
+<p class="qs">하루 1분, 창가에서부터 시작해요.</p>
+<div class="bottom">${B('go:0-2', '좋아요, 시작할게요')}</div>`;
+
+V['0-2'] = () => `${dotsN(2)}
+<div style="margin-top:6px">${svg(390, 200, `${ink('<path d="M150 70a46 46 0 1 0 40 62 38 38 0 0 1-40-62z" fill="#FFE57A"/><rect x="90" y="150" width="210" height="30" rx="14" fill="#fff"/>', '<path d="M150 70a46 46 0 1 0 40 62 38 38 0 0 1-40-62z"/><rect x="90" y="150" width="210" height="30" rx="14"/>')}${M({ x: 215, y: 118, s: .72, mood: 'sleepy' })}`, '잠든 몽실이와 달')}</div>
+<h1 class="q">보통 몇 시에 일어나요?</h1>
+<p class="qs">일어난 뒤에 하루 한 번만 날씨 소식을 보내요.<br>정오 전에 해를 보면 아침 보너스도 있어요.</p>
+<div class="card" style="margin:22px 40px 0;padding:10px 0;display:flex;justify-content:center;align-items:center;gap:16px">
+  <div style="font-size:26px;font-weight:700">${S.wakeH < 12 ? '오전' : '오후'}</div>
+  <div class="spin"><button type="button" class="ico" data-act="wake:h:1" aria-label="시 올리기">${chevron('up')}</button><div class="big">${(S.wakeH % 12) || 12}</div><button type="button" class="ico" data-act="wake:h:-1" aria-label="시 내리기">${chevron('down')}</button></div>
+  <div class="big">:</div>
+  <div class="spin"><button type="button" class="ico" data-act="wake:m:10" aria-label="분 올리기">${chevron('up')}</button><div class="big">${String(S.wakeM).padStart(2, '0')}</div><button type="button" class="ico" data-act="wake:m:-10" aria-label="분 내리기">${chevron('down')}</button></div>
+</div>
+<p class="qs" style="font-size:17px">언제든 설정에서 바꿀 수 있어요.</p>
+<div class="bottom">${B('go:0-3', '다음')}</div>`;
+
+V['0-3'] = () => {
+  const card = (i, k, name, ex) => `<button type="button" class="card pick" data-act="range:${i}" aria-pressed="${S.range === i}" style="width:167px;min-height:150px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;${S.range === i ? 'background:#E3F2FF' : ''}">${icon(k, 60)}<span class="t">${name}</span><span style="font-size:16px;color:var(--sub);text-align:center;line-height:1.25">${ex}</span>${S.range === i ? `<span style="position:absolute;top:8px;right:8px">${circleBox(true)}</span>` : ''}</button>`;
+  return `${dotsN(3)}
+<h1 class="q" style="margin-top:26px">어디까지가 편해요?</h1>
+<p class="qs">편한 곳부터 시작해요.<br>나중에 언제든 넓힐 수 있어요.</p>
+<div style="display:flex;flex-wrap:wrap;gap:16px;margin:26px 20px 0">${card(0, 'window', '창가', '커튼 걷기,<br>하늘 보기')}${card(1, 'door', '집 앞', '우편함 확인,<br>쓰레기 버리기')}${card(2, 'town', '동네', '편의점, 카페,<br>동네 한 바퀴')}${card(3, 'tree', '자연', '공원 산책,<br>식물 관찰')}</div>
+<div class="bottom">${B('go:0-4', LEVELS[S.range] + (S.range === 3 ? '부터 할게요' : '부터 할게요'))}</div>`;
+};
+
+V['0-4'] = () => {
+  const chip = (t) => `<button type="button" class="chip ${S.chips.includes(t) ? 'on' : ''}" data-act="chip:${t}" aria-pressed="${S.chips.includes(t)}">${t}</button>`;
+  const field = (l, v) => `<div class="card row" style="min-height:58px;justify-content:space-between"><span style="font-size:20px">${l}</span><span style="font-size:21px;font-weight:700">${v}</span></div>`;
+  return `${dotsN(4)}<button type="button" class="skip" data-act="go:0-5">건너뛰기</button>
+<h1 class="q" style="margin-top:22px">하루 흐름을 알려 주면<br>미션 시간을 맞춰 볼게요</h1>
+<p class="qs">몰라도 괜찮아요. 나중에 언제든 바꿀 수 있어요.</p>
+<div style="margin:22px 20px 0;display:flex;flex-direction:column;gap:10px">${field('집을 나서는 시간', '오전 ○:○○')}${field('집에 돌아오는 시간', '오후 ○:○○')}
+<div class="card" style="padding:12px 14px"><div style="font-size:20px">고정 일정 <span style="color:var(--sub);font-size:17px">(선택)</span></div><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">${chip('수업')}${chip('운동')}${chip('아르바이트')}</div></div>
+<div class="card" style="padding:12px 14px"><div style="font-size:20px">나는 이런 편이에요</div><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">${chip('조용한 곳이 좋아요')}${chip('짧게 자주')}${chip('아침형')}${chip('저녁형')}</div></div></div>
+<div class="bottom">${B('go:0-5', '다음')}${B('go:0-5', '지금은 건너뛸게요', 'link')}</div>`;
+};
+
+V['0-5'] = () => {
+  const perm = (key, k, name, why, note) => {
+    const st = S.perm[key];
+    return `<div class="card" style="padding:14px"><div class="row">${icon(k, 50)}<div style="flex:1"><div class="t">${name}</div><div class="s" style="font-size:17px">${why}</div></div></div>${note ? `<div style="font-size:16px;color:var(--leaf);margin:6px 0 0 62px">${note}</div>` : ''}
+    ${st ? `<div class="row" style="margin-top:10px;min-height:46px;font-size:19px;gap:8px">${circleBox(st === 'yes')}<span>${st === 'yes' ? '허용했어요' : '나중에 할게요'}</span><button type="button" class="btn link" style="margin-left:auto;min-height:44px;font-size:17px" data-act="perm:${key}:">바꾸기</button></div>`
+        : `<div class="row" style="gap:8px;margin-top:10px">${B(`perm:${key}:yes`, '허용', '', 'style="flex:1;min-height:46px;font-size:20px"')}${B(`perm:${key}:later`, '나중에 하기', 'white', 'style="flex:1;min-height:46px;font-size:20px"')}</div>`}</div>`;
+  };
+  return `${dotsN(5)}
+<div style="margin-top:8px">${svg(390, 130, M({ x: 195, y: 72, s: .78 }), '몽실이')}</div>
+<h1 class="q">두 가지만 부탁할게요</h1>
+<p class="qs">싫으면 지금 안 해도 괜찮아요.</p>
+<div style="margin:20px 20px 0;display:flex;flex-direction:column;gap:14px">${perm('loc', 'pin', '위치', '일출 시각과 날씨를 자동으로 맞춰요.', '위치는 어디에도 공유되지 않아요.')}${perm('steps', 'steps', '걸음 수', '밖에 나간 미션을 자동으로 확인해요.')}</div>
+<div class="bottom">${B('go:0-6', '다음')}</div>`;
+};
+
+V['0-6'] = () => `${dotsN(6)}
+<h1 class="q" style="margin-top:22px">준비 끝!<br>첫 미션은 ${LEVELS[S.range]}에서 해요</h1>
+<div style="margin:18px 20px 0" class="card row">${circleBox(false)}<div style="flex:1"><div style="font-size:21px">${(MISSIONS.find(m => m.lv === S.range) || MISSIONS[0]).name}</div>${tagRow(MISSIONS.find(m => m.lv === S.range) || MISSIONS[0])}</div><span class="plus">+${EX.mission}</span></div>
+<div class="card" style="margin:18px 20px 0;padding:14px;background:#FFF6DA"><div class="row">${svg(110, 96, `<g transform="translate(6 4) scale(1.6)">${ICON.card}</g>`, '쉬어가기 카드')}<div style="flex:1"><div class="t">쉬어가기 카드 ${EX.startCards}장을 드려요</div><div class="s" style="font-size:17px">못 나간 날엔 이 카드가 알아서 쉬어 가게 해 줘요.</div></div></div></div>
+<div style="margin-top:8px">${svg(390, 150, M({ x: 195, y: 84, s: .82, mug: true }), '차를 든 몽실이')}</div>
+<div class="bottom">${B('finishOnboarding', '시작하기')}</div>`;
+
+// ───── 1 홈·미션
+V['1-1'] = () => `<div style="position:absolute;inset:0;background:#2C3A5C"></div>
+<div style="position:absolute;inset:0">${svg(390, 844, `${snowDots([[40, 140], [120, 90, 2.5], [300, 120], [350, 200, 2.5], [70, 300], [330, 340], [200, 220, 2], [260, 470], [60, 520, 2.5], [340, 600]])}${M({ x: 195, y: 640, s: .9, mood: 'calm' })}`, '')}</div>
+<div style="position:absolute;top:70px;left:0;right:0;text-align:center;color:#fff"><div style="font-size:22px">12월 ${S.day}일</div><div style="font-size:96px;font-weight:700;line-height:1">${S.wakeH}:${String(Math.min(59, S.wakeM + 12)).padStart(2, '0')}</div></div>
+<button type="button" class="noti" data-act="go:1-2" aria-label="알림 열기">
+  <span class="row" style="gap:8px">${sun(24)}<span style="font-size:17px;font-weight:700">볕들날</span><span style="margin-left:auto;font-size:16px;color:var(--sub)">지금</span></span>
+  <span style="display:block;font-size:21px;font-weight:700;margin-top:6px">흐리고 눈 소식이 있는 아침이에요</span>
+  <span style="display:block;font-size:19px;line-height:1.3;margin-top:2px">일출은 7:○○. 커튼만 걷어도 방이 조금 밝아져요.</span>
+</button>
+<div style="position:absolute;left:24px;bottom:40px;color:#fff;font-size:18px">알림을 누르면 앱이 열려요 · 하루에 한 번만 와요</div>`;
+
+V['1-2'] = () => {
+  const ch = S.today.chosen, done = S.today.done;
+  const scene = `<svg class="scene" viewBox="0 25 390 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="눈 내리는 흐린 아침, 몽실이가 창가에서 차를 들고 있어요">${SCENE_A}${M({ x: 180, y: 214, mug: true, mood: done.length ? 'happy' : 'smile' })}${SCENE_B}</svg>`;
+  const list = ch.length ? `<div style="display:flex;flex-direction:column;gap:2px;margin-top:6px">${ch.map(id => `<div class="row" style="min-height:40px;font-size:20px">${circleBox(done.includes(id))}<span style="${done.includes(id) ? '' : ''}">${MID[id].name}</span><span class="plus">+${EX.mission}</span></div>`).join('')}</div>
+    <div style="margin-top:8px">${remaining().length ? B('go:1-4', `이어서 하기 · ${remaining().length}개 남음`, '', 'style="min-height:48px;font-size:21px;width:100%"') : B('go:2-4', '오늘 기분 남기기', '', 'style="min-height:48px;font-size:21px;width:100%"')}</div>`
+    : `<p class="s" style="margin-top:4px">${LEVELS[S.level]}에서 할 만한 걸 골라 뒀어요. 여러 개 골라도 돼요.</p><div style="margin-top:10px">${B('go:1-3', '오늘 미션 고르기', '', 'style="min-height:48px;font-size:21px;width:100%"')}</div>`;
+  return `${hdr()}${scene}
+<p class="caption">흐린 아침, 몽실이는 창가에서 차를 마셔요.</p>
+<p class="nudge">구름 많고 2°C. 커튼만 걷어도 방이 밝아져요.</p>
+<section class="card" style="margin:8px 16px 0;padding:10px 14px">
+  <h2 style="font-size:22px">오늘의 미션</h2><div style="margin-top:2px">${pathRow()}</div>
+  ${list}
+  <p style="font-size:16px;color:var(--soft);margin-top:6px">다 하면 도감 ‘첫눈 조각’, 정오 전엔 아침 보너스도 있어요.</p>
+</section>
+<div style="position:absolute;left:0;right:0;bottom:74px">${helpLine()}</div>
+${tabbar('홈')}`;
+};
+
+V['1-3'] = () => {
+  const pick = (m) => { const on = S.today.chosen.includes(m.id); return `<button type="button" class="card row pick" data-act="pick:${m.id}" aria-pressed="${on}" style="min-height:62px;padding:8px 14px;width:100%;${on ? 'background:#E3F2FF' : ''}">${circleBox(on)}<span style="flex:1;text-align:left"><span style="display:block;font-size:21px">${m.name}</span>${tagRow(m)}</span><span class="plus">+${EX.mission}</span></button>`; };
+  const list = avail().sort((a, b) => (a.lv === 0 ? -1 : 0) - (b.lv === 0 ? -1 : 0));
+  const n = S.today.chosen.length;
+  return `${hdr('홈')}
+<h1 style="font-size:28px;margin:6px 20px 0">오늘 하고 싶은 걸 골라요</h1>
+<p class="s" style="margin:4px 20px 0">흐림 2°C · 눈 소식이 있어서 창가 미션을 앞에 뒀어요. 여러 개 골라도 돼요.</p>
+<div class="scroll" style="margin:12px 20px 0;display:flex;flex-direction:column;gap:10px;max-height:440px">${list.map(pick).join('')}</div>
+<div style="margin:12px 22px 0">${pathRow()}</div>
+<div class="bottom" style="bottom:86px"><div class="row" style="justify-content:space-between;font-size:19px;padding:0 4px"><span>${n ? n + '개 골랐어요' : '하나 이상 골라 주세요'}</span><span style="color:var(--sub)">${isMorning() ? '지금 하면 아침 보너스' : ''}</span></div>${B('choose', '이걸로 할게요', '', n ? '' : 'disabled')}</div>
+${tabbar('홈')}`;
+};
+
+V['1-4'] = () => {
+  const how = (k, name, ex) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;text-align:center">${icon(k, 40)}<div style="font-size:17px;font-weight:700">${name}</div><div style="font-size:16px;color:var(--sub);line-height:1.2">${ex}</div></div>`;
+  const cur = remaining()[0];
+  const row = (id) => {
+    const m = MID[id], d = S.today.done.includes(id);
+    if (id === cur) {
+      const actions = m.how === 'steps' ? `${B('done:' + id, '걸음 수 확인됐어요', '', 'style="flex:1.3;min-height:48px;font-size:19px"')}${B('done:' + id, '직접 확인', 'white', 'style="flex:1;min-height:48px;font-size:19px"')}`
+        : m.how === 'receipt' ? `${B('done:' + id, '영수증 찍기', '', 'style="flex:1.3;min-height:48px;font-size:19px"')}${B('done:' + id, '직접 확인', 'white', 'style="flex:1;min-height:48px;font-size:19px"')}`
+          : `${B('done:' + id, '다 했어요', '', 'style="flex:1.3;min-height:48px;font-size:20px"')}${B('done:' + id, '사진 남기기', 'white', 'style="flex:1;min-height:48px;font-size:19px"')}`;
+      return `<div class="card" style="padding:12px 14px;background:#FFF6DA;box-shadow:0 0 0 3px var(--ink) inset">
+      <div class="row">${circleBox(false)}<div style="flex:1;font-size:22px;font-weight:700">${m.name}</div><span class="plus">+${EX.mission}</span></div>
+      <div class="s" style="font-size:17px;margin:6px 0 0 42px">${m.how === 'steps' ? '걸음 수가 늘면 저절로 확인돼요.' : m.how === 'receipt' ? '영수증 사진으로 확인해요.' : '다 했으면 한 번만 눌러 주세요.'}</div>
+      <div class="row" style="gap:8px;margin-top:10px">${actions}</div>
+      ${m.how !== 'steps' && m.how !== 'receipt' ? '<div style="font-size:16px;color:var(--sub);margin-top:6px">사진은 선택이에요. 찍어도 공유는 꺼져 있어요.</div>' : ''}</div>`;
+    }
+    return `<button type="button" class="card row pick" data-act="${d ? '' : 'focus:' + id}" style="min-height:62px;padding:8px 14px;width:100%">${circleBox(d)}<span style="flex:1;text-align:left"><span style="display:block;font-size:21px">${m.name}</span>${tagRow(m, d ? '확인했어요' : '하고 싶을 때 해요')}</span><span class="plus">+${EX.mission}</span></button>`;
+  };
+  return `${hdr('홈')}
+<h1 style="font-size:26px;margin:4px 20px 0">${S.today.done.length}개 했어요 · ${remaining().length}개 남았어요</h1>
+<div class="scroll" style="margin:12px 20px 0;display:flex;flex-direction:column;gap:10px;max-height:470px">${S.today.chosen.map(row).join('')}</div>
+<div class="card" style="position:absolute;left:20px;right:20px;bottom:86px;padding:10px 8px">
+  <div style="font-size:17px;color:var(--sub);margin:0 6px 6px">미션마다 이렇게 확인해요</div>
+  <div class="row" style="gap:4px;align-items:flex-start">${how('tap', '한 번 탭', '창가 미션')}${how('steps', '걸음 수', '산책<br>자동 확인')}${how('camera', '사진', '요리<br>(선택)')}${how('receipt', '영수증', '편의점·카페')}</div>
+</div>
+${tabbar('홈')}`;
+};
+
+// ───── 2 보상·기록
+const toggleSw = (on) => svg(56, 32, ink(`<rect x="2" y="3" width="52" height="26" rx="13" fill="${on ? '#2E9E6B' : '#E3D6C2'}"/><circle cx="${on ? 40 : 16}" cy="16" r="10" fill="#fff"/>`, `<rect x="2" y="3" width="52" height="26" rx="13"/><circle cx="${on ? 40 : 16}" cy="16" r="10"/>`));
+V['2-1'] = () => {
+  const L = S.last || { id: 'curtain', bonus: EX.morning };
+  const m = MID[L.id], left = remaining().length;
+  return `${hdr()}
+<div>${svg(390, 240, `${ink('<circle cx="195" cy="125" r="96" fill="#FFF1C9"/>', '')}${sparkles([[90, 70, 1.4], [300, 60], [320, 170, 1.2], [70, 180], [250, 30, .9]])}${M({ x: 195, y: 135, s: 1.1, mood: 'happy', wave: true })}`, '기뻐하는 몽실이')}</div>
+<div class="bubble" style="margin:-6px 70px 0;text-align:center">${m.lv === 0 ? '방이 환해졌어!' : '바깥 공기 좋다!'}</div>
+<h1 class="q" style="margin-top:12px">${m.name} 완료!</h1>
+<div class="card" style="margin:14px 20px 0;padding:6px 16px">
+  <div class="row" style="min-height:44px;font-size:21px">${sun(26)}<span>별</span><span class="plus" style="color:var(--ink);font-weight:700">+${EX.mission}</span></div>
+  ${L.bonus ? `<div class="row" style="min-height:44px;font-size:21px;border-top:2px dashed #E3D6C2">${sun(26)}<span>아침 보너스 <span style="font-size:17px;color:var(--sub)">(정오 전)</span></span><span class="plus" style="color:var(--ink);font-weight:700">+${L.bonus}</span></div>` : ''}
+</div>
+<button type="button" class="row sharerow" data-act="share" aria-pressed="${S.today.share}"><span style="flex:1;text-align:left"><span style="display:block;font-size:20px">사진 익명으로 공유하기</span><span style="display:block;font-size:16px;color:var(--sub)">${S.today.share ? '공유했어요. 좋아요만 받을 수 있어요.' : '기본은 꺼져 있어요. 켜면 한 번 더 물어봐요.'}</span></span>${toggleSw(S.today.share)}</button>
+<div class="bottom">${left ? B('go:1-4', `다음 미션 하기 · ${left}개 남음`) + B('partial', '오늘은 여기까지', 'link') : B('allDone', '오늘의 날씨 조각 받기')}</div>`;
+};
+
+V['2-2'] = () => `${hdr()}
+<p class="qs" style="margin-top:14px;font-size:20px">오늘 고른 미션 ${S.today.chosen.length}개를 모두 했어요</p>
+<h1 class="q" style="margin-top:6px">오늘의 날씨 조각을 받았어요</h1>
+<div style="margin-top:8px">${svg(390, 290, `<g filter="url(#wob)" stroke="#FFD93D" stroke-width="5" stroke-linecap="round" opacity=".8">${Array.from({ length: 12 }, (_, i) => { const a = i * Math.PI / 6; return `<path d="M${195 + Math.cos(a) * 110} ${140 + Math.sin(a) * 110}L${195 + Math.cos(a) * 138} ${140 + Math.sin(a) * 138}"/>`; }).join('')}</g><g transform="translate(115 60) scale(2)">${PIECE.snow}</g>${sparkles([[80, 60], [310, 230, 1.2], [320, 50, .9]])}`, '첫눈 조각')}</div>
+<div class="center"><div style="font-size:32px;font-weight:700">첫눈 조각</div><div class="s">흐리고 눈 내린 아침에만 얻을 수 있어요</div></div>
+<div class="card row" style="margin:14px 20px 0;min-height:52px;padding:6px 16px;font-size:21px">${sun(26)}<span>오늘 모은 별</span><span class="plus" style="color:var(--ink);font-weight:700">+${S.today.earned || 0}</span></div>
+<div class="bottom">${B('go:2-4', '기분 남기기')}${B('tab:3-1', '도감에 담긴 것 보기', 'link')}</div>`;
+
+V['2-3'] = () => `${hdr()}
+<div>${svg(390, 220, `${ink('<rect x="60" y="30" width="270" height="170" rx="6" fill="#BFE3FF"/><path d="M60 160c50-10 120-8 170 0s70 2 100-6v46H60z" fill="#fff"/>', '<rect x="60" y="30" width="270" height="170" rx="6"/><path d="M195 30v170M60 110h270"/>')}${snowDots([[100, 60], [280, 80], [150, 130], [300, 140]])}${M({ x: 195, y: 140, s: 1, mug: true, mood: 'calm' })}`, '차를 마시는 몽실이')}</div>
+<h1 class="q" style="margin-top:10px">오늘은 ${S.today.done.length}개 했어요</h1>
+<p class="qs">별 +${S.today.earned || 0}을 모았어요.<br>남은 건 내일 해도 괜찮아요.</p>
+<div class="card" style="margin:14px 20px 0;padding:8px 14px">${S.today.chosen.map(id => `<div class="row" style="min-height:42px;font-size:20px;${S.today.done.includes(id) ? '' : 'color:var(--sub)'}">${circleBox(S.today.done.includes(id))}<span>${MID[id].name}</span></div>`).join('')}</div>
+<p class="s" style="margin:10px 22px 0;font-size:17px">날씨 조각은 그날 고른 미션을 모두 하면 받을 수 있어요.</p>
+<div class="bottom">${B('go:2-4', '기분 남기기')}${B('go:1-4', '하나 더 해 볼래요', 'link')}</div>`;
+
+V['2-4'] = () => `${hdr()}
+<div>${svg(390, 150, M({ x: 195, y: 84, s: .85, mood: S.today.mood >= 3 ? 'happy' : S.today.mood !== null && S.today.mood <= 1 ? 'calm' : 'smile' }), '몽실이')}</div>
+<h1 class="q">지금 기분은 어때요?</h1>
+<p class="qs">${S.today.mood === null ? '한 번만 누르면 돼요. 오늘 한 일과 같이 저장돼요.' : `‘${MOODS[S.today.mood]}’로 저장했어요. 바꾸고 싶으면 다시 누르세요.`}</p>
+<div class="row" style="margin:20px 14px 0;gap:4px;justify-content:space-between;align-items:flex-start">
+${MOODS.map((m, i) => `<button type="button" class="mood" data-act="mood:${i}" aria-pressed="${S.today.mood === i}">${moodFace(i, 54)}<span>${m}</span></button>`).join('')}</div>
+${S.today.mood !== null && S.today.mood <= 1 ? `<div class="card" style="margin:16px 20px 0;padding:10px 14px;background:#FFF6DA;font-size:18px;line-height:1.35">무거운 날도 있어요. 오늘은 여기까지 해도 충분해요.<br>너무 힘들면 1577-0199나 109에 이야기해 보세요.</div>` : `<button type="button" class="card" data-act="toast:사진과 한 줄 기록은 선택이에요 (시연에서는 생략)" style="margin:20px 20px 0;padding:14px;box-shadow:none;border:2px dashed #B9A88F;background:transparent;width:350px;text-align:left"><span class="row">${icon('camera', 36)}<span style="flex:1"><span style="display:block;font-size:19px">사진이나 한 줄 남기기</span><span style="display:block;font-size:16px;color:var(--sub)">선택이에요. 나만 볼 수 있어요.</span></span></span></button>`}
+<div class="bottom">${B('afterMood', S.today.mood === null ? '건너뛰고 기록 보기' : '기록 보기')}${helpLine()}</div>`;
+
+const dayKey = (mo, d) => mo + '-' + d;
+V['2-5'] = () => {
+  const mo = S.calMonth, start = mo === 11 ? 0 : 2, days = mo === 11 ? 30 : 31;
+  const todayOut = S.today.done.length > 0;
+  const rec = (d) => { if (mo === 12 && d === S.day) return todayOut ? { t: 'out', mood: S.today.mood } : null; return S.history[dayKey(mo, d)]; };
+  const cell = (d) => {
+    const r = rec(d), isToday = mo === 12 && d === S.day;
+    const mark = r && r.t === 'out' ? svg(28, 28, `<g transform="scale(.93)">${ink('<circle cx="15" cy="15" r="8" fill="#FFD93D"/>', '<circle cx="15" cy="15" r="8"/><path d="M15 2v3M15 25v3M2 15h3M25 15h3"/>', 1.6)}</g>`, '밖에 나간 날') : r && r.t === 'rest' ? svg(28, 28, `<g transform="scale(.5)">${ICON.card}</g>`, '쉬어간 날') : '<div style="height:28px"></div>';
+    return `<div class="cal${isToday ? ' today' : ''}">${d}${mark}</div>`;
+  };
+  const cells = []; for (let i = 0; i < start; i++) cells.push('<div class="cal"></div>'); for (let d = 1; d <= days; d++) cells.push(cell(d));
+  let out = 0, good = 0; for (let d = 1; d <= days; d++) { const r = rec(d); if (r && r.t === 'out') { out++; if (r.mood >= 3) good++; } }
+  return `${hdr()}
+<div class="row" style="margin:2px 20px 0;justify-content:space-between"><button type="button" class="ico" data-act="cal:11" aria-label="이전 달" ${mo === 11 ? 'disabled' : ''}>${chevron('left')}</button><h1 style="font-size:28px">2026년 ${mo}월</h1><button type="button" class="ico" data-act="cal:12" aria-label="다음 달" ${mo === 12 ? 'disabled' : ''}>${chevron('right')}</button></div>
+<div class="card" style="margin:8px 14px 0;padding:8px 6px"><div class="calgrid">${['일', '월', '화', '수', '목', '금', '토'].map(d => `<div class="calh">${d}</div>`).join('')}${cells.join('')}</div></div>
+<div class="row" style="margin:8px 22px 0;gap:16px;font-size:17px;color:var(--sub)"><span class="row" style="gap:4px">${sun(22)} 밖에 나간 날</span><span class="row" style="gap:4px">${svg(22, 22, `<g transform="scale(.4)">${ICON.card}</g>`)} 쉬어간 날</span></div>
+<div style="display:flex;gap:10px;margin:10px 14px 0">
+  <div class="card" style="flex:1;padding:10px 12px"><div style="font-size:16px;color:var(--sub)">이번 달 해를 본 날</div><div style="font-size:28px;font-weight:700">${out}일</div></div>
+  <div class="card" style="flex:1;padding:10px 12px"><div style="font-size:16px;color:var(--sub)">밖에 나간 날 중 괜찮았던 날</div><div class="row" style="gap:6px">${moodFace(3, 32)}<span style="font-size:22px;font-weight:700">${good}일</span></div></div>
+</div>
+${mo === 11 ? '<p style="margin:8px 22px 0;font-size:16px;color:var(--sub)">11월 기록은 시연용 예시예요.</p>' : ''}
+<div style="position:absolute;left:0;right:0;bottom:74px">${helpLine()}</div>
+${tabbar('기록')}`;
+};
+
+// ───── 3 도감
+const DEX = {
+  '날씨': [['snow', '첫눈 조각', '눈 오는 날'], ['cloud', '구름솜', '흐린 날'], ['q1', '', '비 오는 날'], ['q2', '', '안개 낀 날'], ['q3', '', '맑은 날'], ['q4', '', '?'], ['q5', '', '?'], ['q6', '', '?'], ['q7', '', '?']],
+  '시간': [['t1', '', '이른 아침'], ['t2', '', '정오 전'], ['t3', '', '해 질 녘'], ['t4', '', '?'], ['t5', '', '?'], ['t6', '', '?']],
+  '계절': [['s1', '', '가을 준비'], ['s2', '', '한겨울'], ['s3', '', '봄 맞이'], ['s4', '', '?'], ['s5', '', '?'], ['s6', '', '?']],
+};
+V['3-1'] = () => {
+  const list = DEX[S.dexTab], got = list.filter(([k]) => S.pieces[k]).length;
+  const slot = ([k, name, hint]) => S.pieces[k] ? `<button type="button" class="slot" data-act="dex:${k}">${piece(k, 76)}<span style="font-size:18px;font-weight:700">${name}</span></button>` : `<div class="slot">${piece('q', 76)}<span style="font-size:16px;color:var(--sub)">${hint}</span></div>`;
+  return `${hdr()}
+<div class="row" style="margin:2px 20px 0;gap:8px">${Object.keys(DEX).map(t => `<button type="button" class="chip ${t === S.dexTab ? 'on' : ''}" data-act="dextab:${t}" aria-pressed="${t === S.dexTab}" style="${t === S.dexTab ? 'font-weight:700' : ''}">${t}</button>`).join('')}</div>
+<div class="card" style="margin:12px 20px 0;padding:10px 14px">
+  <div class="row" style="justify-content:space-between"><span class="t">겨울 ${S.dexTab} 도감</span><span style="font-size:19px">${got} / ○○</span></div>
+  ${svg(320, 18, ink(`<rect x="2" y="4" width="316" height="10" rx="5" fill="#F1E7D6"/><rect x="2" y="4" width="${Math.max(10, 316 * got / list.length)}" height="10" rx="5" fill="#2F6FD6"/>`, '<rect x="2" y="4" width="316" height="10" rx="5"/>', 1.6))}
+  <div style="font-size:16px;color:var(--sub)">다 채우면 큰 보너스 별 +○○</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px 10px;margin:14px 20px 0;justify-content:space-between">${list.map(slot).join('')}</div>
+<p class="s" style="margin:10px 22px 0;font-size:16px">${S.dexTab === '날씨' ? '날씨 조각은 그날 고른 미션을 모두 하면 받아요.' : '받는 조건은 아직 정하는 중이에요.'}</p>
+${tabbar('도감')}`;
+};
+V['3-2'] = () => {
+  const k = S.pieces[S.dexSel] ? S.dexSel : 'cloud'; const name = k === 'snow' ? '첫눈 조각' : '구름솜';
+  return `${hdr('도감')}
+<div>${svg(390, 250, `${ink(`<circle cx="195" cy="125" r="105" fill="${k === 'snow' ? '#E6F4FF' : '#FFF1C9'}"/>`, '')}<g transform="translate(115 45) scale(2)">${PIECE[k]}</g>`, name)}</div>
+<div class="center"><div style="font-size:34px;font-weight:700">${name}</div><div class="s">겨울 날씨 도감</div></div>
+<div class="card" style="margin:16px 20px 0;padding:6px 16px">
+  <div class="row" style="min-height:44px;font-size:19px;justify-content:space-between"><span style="color:var(--sub)">얻은 날</span><span>${S.pieces[k]}</span></div>
+  <div class="row" style="min-height:44px;font-size:19px;justify-content:space-between;border-top:2px dashed #E3D6C2"><span style="color:var(--sub)">그날 한 일</span><span>${k === 'snow' ? S.today.done.map(id => MID[id].name).slice(0, 1).join('') + (S.today.done.length > 1 ? ` 외 ${S.today.done.length - 1}개` : '') || '창가 미션' : '창가 미션 (예시)'}</span></div>
+</div>
+<div class="row" style="margin:14px 20px 0;gap:10px">${svg(90, 80, M({ x: 45, y: 46, s: .55, mood: 'calm' }))}<div class="bubble" style="flex:1;font-size:19px">${k === 'snow' ? '첫눈 오던 날, 창문 열고 같이 하늘 봤지?' : '구름 많던 날에도 커튼을 걷었지?'}</div></div>
+${tabbar('도감')}`;
+};
+V['3-3'] = () => `${hdr('도감')}
+<div>${svg(390, 320, `${sparkles([[60, 60, 1.3], [330, 50], [340, 200, 1.4], [50, 220], [200, 20, .9]])}${ink('<path d="M195 30l22 14 26-2 8 24 20 16-10 24 6 26-24 12-12 22-24-6-22 10-18-18-26-4-2-26-18-18 14-22-2-26 26-8 14-22z" fill="#FFD93D"/><circle cx="195" cy="120" r="62" fill="#fff"/>', '<path d="M195 30l22 14 26-2 8 24 20 16-10 24 6 26-24 12-12 22-24-6-22 10-18-18-26-4-2-26-18-18 14-22-2-26 26-8 14-22z"/><circle cx="195" cy="120" r="62"/><path d="M160 196l-16 50 22-8 14 18 10-52M230 196l16 50-22-8-14 18-10-52"/>')}<g transform="translate(155 80)">${PIECE.snow}</g>${M({ x: 300, y: 262, s: .62, mood: 'happy', wave: true })}`, '도감 완성 배지')}</div>
+<h1 class="q">겨울 날씨 도감을<br>다 채웠어요!</h1>
+<p class="qs">흐린 날도, 눈 오는 날도 해를 찾아 나섰어요.</p>
+<div class="card row" style="margin:16px 40px 0;min-height:60px;justify-content:center;gap:10px;background:#FFF6DA">${sun(34)}<span style="font-size:28px;font-weight:700">큰 보너스 별 +○○</span></div>
+<p class="qs" style="font-size:16px">시연 화면이에요. 보너스 숫자는 아직 정하지 않았어요.</p>
+<div class="bottom" style="bottom:86px">${B('tab:3-1', '받기')}</div>
+${tabbar('도감')}`;
+
+// ───── 4 꾸미기
+const ITEMSVG = (k) => ink(ITEMS[k], ITEMS[k + 'S']);
+const shopTop = () => S.shopTab === 'home'
+  ? svg(390, 200, `${ink('<rect x="20" y="6" width="350" height="186" rx="22" fill="#FFB88A"/><rect x="110" y="22" width="170" height="104" rx="4" fill="#BFE3FF"/><rect x="40" y="142" width="310" height="18" rx="5" fill="#F29E4C"/>', '<rect x="20" y="6" width="350" height="186" rx="22"/><rect x="110" y="22" width="170" height="104" rx="4"/><path d="M195 22v104M110 74h170"/><rect x="40" y="142" width="310" height="18" rx="5"/>')}${S.owned.includes('rug') ? `<g transform="translate(163 150)">${ITEMSVG('rug')}</g>` : ''}${S.owned.includes('plant') ? `<g transform="translate(286 84)">${ITEMSVG('plant')}</g>` : ''}${S.owned.includes('lamp') ? `<g transform="translate(40 84)">${ITEMSVG('lamp')}</g>` : ''}${S.owned.includes('lights') ? `<g transform="translate(40 14)">${ITEMSVG('lights')}</g><g transform="translate(300 14)">${ITEMSVG('lights')}</g>` : ''}${S.owned.includes('cushion') ? `<g transform="translate(100 112)">${ITEMSVG('cushion')}</g>` : ''}${S.owned.includes('snowman') ? `<g transform="translate(220 40)">${ITEMSVG('snowman')}</g>` : ''}${M({ x: 195, y: 112, s: .7, mug: true })}`, '꾸민 창가')
+  : svg(390, 200, `${ink('<rect x="20" y="6" width="350" height="186" rx="22" fill="#FFE7C2"/><ellipse cx="195" cy="168" rx="120" ry="16" fill="#F29E4C"/>', '<rect x="20" y="6" width="350" height="186" rx="22"/>')}${snowDots([[60, 40], [330, 50], [300, 120], [80, 130]])}${mong({ x: 195, y: 104, s: 1, scarf: S.equip.scarf || S.shopSel === 'scarf' })}`, '몽실이 옷 미리 보기');
+V['4-1'] = () => {
+  const tabs3 = `<div class="row" style="margin:8px 20px 0;gap:8px">${[['clothes', '옷'], ['home', '집·환경'], ['cards', '쉬어가기 카드']].map(([k, t]) => `<button type="button" class="chip ${k === S.shopTab ? 'on' : ''}" data-act="${k === 'cards' ? 'go:4-4' : 'shoptab:' + k}" aria-pressed="${k === S.shopTab}" style="${k === S.shopTab ? 'font-weight:700' : ''}">${t}</button>`).join('')}</div>`;
+  const item = ([k, n, p]) => { const own = S.owned.includes(k), sel = S.shopSel === k; const st = own ? (k === 'scarf' ? (S.equip.scarf ? '입는 중' : '가지고 있어요') : k === 'hat' ? '입는 중' : '가지고 있어요') : p + '별'; return `<button type="button" class="card item" data-act="sel:${k}" aria-pressed="${sel}" style="${sel ? 'background:#E3F2FF;box-shadow:0 0 0 3px var(--ink) inset' : ''}">${svg(64, 60, ITEMSVG(k), n)}<span style="font-size:19px">${n}</span><span style="font-size:16px;${own ? 'color:var(--leaf);font-weight:700' : 'color:var(--sub)'}">${st}</span></button>`; };
+  const sel = ITEMNAME[S.shopSel], own = S.owned.includes(S.shopSel);
+  const action = own ? (S.shopSel === 'scarf' ? B('equip', S.equip.scarf ? '목도리 벗기' : '목도리 입기') : B('', '가지고 있는 아이템이에요', 'white', 'disabled')) : B('buy', `${sel.n} 사기 · ${sel.p}별`);
+  return `${hdr()}<div>${shopTop()}</div>${tabs3}
+<div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 20px 0;justify-content:space-between">${SHOP[S.shopTab].map(item).join('')}</div>
+<div style="position:absolute;left:20px;right:20px;bottom:84px">${action}</div>
+${S.sheet === 'buy' ? buySheet() : ''}
+${tabbar('꾸미기')}`;
+};
+V['4-2'] = () => { S.shopTab = 'home'; if (!SHOP.home.find(([k]) => k === S.shopSel)) S.shopSel = 'cushion'; return V['4-1'](); };
+V['4-3'] = () => { S.sheet = 'buy'; if (S.owned.includes(S.shopSel)) { S.shopTab = 'clothes'; S.shopSel = 'mitten'; } return V['4-1'](); };
+const buySheet = () => {
+  const it = ITEMNAME[S.shopSel], left = S.stars - it.p, ok = left >= 0;
+  return `<div class="dim" data-act="closeSheet"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="구매 확인" style="height:400px;z-index:5">
+  <div class="center">${svg(120, 100, `<g transform="translate(10 6) scale(1.6)">${ITEMSVG(S.shopSel)}</g>`, it.n)}</div>
+  <h2 class="q" style="font-size:28px;margin-top:4px">${it.n}${/[가-힣]$/.test(it.n) && ((it.n.charCodeAt(it.n.length - 1) - 0xAC00) % 28) ? '을' : '를'} 살까요?</h2>
+  <div class="card" style="margin:14px 10px 0;padding:6px 14px">
+    <div class="row" style="min-height:40px;font-size:19px;justify-content:space-between"><span style="color:var(--sub)">가격</span><span>${it.p}별</span></div>
+    <div class="row" style="min-height:40px;font-size:19px;justify-content:space-between;border-top:2px dashed #E3D6C2"><span style="color:var(--sub)">${ok ? '사고 나면 남는 별' : '모자란 별'}</span><span style="font-weight:700">${ok ? left : -left}별</span></div>
+  </div>
+  ${ok ? '' : '<p class="s" style="text-align:center;margin-top:8px;font-size:17px">미션을 조금 더 하면 살 수 있어요.</p>'}
+  <div class="row" style="gap:10px;margin-top:14px">${B('closeSheet', '다음에', 'white', 'style="flex:1"')}${B('confirmBuy', '살게요', '', `style="flex:1.4" ${ok ? '' : 'disabled'}`)}</div></div>`;
+};
+V['4-4'] = () => `${hdr()}
+<div class="row" style="margin:8px 20px 0;gap:8px"><button type="button" class="chip" data-act="shoptab:clothes">옷</button><button type="button" class="chip" data-act="shoptab:home">집·환경</button><button type="button" class="chip on" aria-pressed="true" style="font-weight:700">쉬어가기 카드</button></div>
+<div class="card" style="margin:16px 20px 0;padding:14px;background:#FFF6DA"><div class="row">${svg(110, 96, `<g transform="translate(6 4) scale(1.6)">${ICON.card}</g>`, '쉬어가기 카드')}<div><div style="font-size:18px;color:var(--sub)">가진 카드</div><div style="font-size:40px;font-weight:700;line-height:1">${S.cards}장</div></div></div></div>
+<div style="margin:14px 22px 0;font-size:19px;line-height:1.4">하루 동안 기록이 없으면 카드가 알아서 쓰여요.<br><span style="color:var(--sub)">기록이 끊겼다는 표시는 어디에도 남지 않아요.</span></div>
+<div class="card" style="margin:16px 20px 0;padding:14px">
+  <div class="row" style="justify-content:space-between"><span class="t">카드로 바꾸기</span><span style="font-size:19px;color:var(--sub)">1장 = ${EX.cardRate}별</span></div>
+  <div class="row" style="justify-content:center;gap:26px;margin-top:12px">${B('qty:-1', '−', 'white', 'style="width:52px;padding:0;font-size:30px" aria-label="한 장 빼기"')}<div style="font-size:40px;font-weight:700">${S.qty}</div>${B('qty:1', '+', 'white', 'style="width:52px;padding:0;font-size:30px" aria-label="한 장 더하기"')}</div>
+  <div style="text-align:center;font-size:18px;color:var(--sub);margin-top:8px">${S.stars - S.qty * EX.cardRate >= 0 ? `바꾸고 나면 별 ${S.stars - S.qty * EX.cardRate} 남아요` : `별이 ${S.qty * EX.cardRate - S.stars} 모자라요`}</div>
+</div>
+<div>${svg(390, 100, M({ x: 300, y: 56, s: .58, mood: 'sleepy' }), '쉬는 몽실이')}</div>
+<div style="position:absolute;left:20px;right:20px;bottom:84px">${B('exchange', '교환하기', '', S.stars - S.qty * EX.cardRate >= 0 ? '' : 'disabled')}</div>
+${tabbar('꾸미기')}`;
+
+// ───── 5 레벨업
+const nextLv = () => Math.min(3, S.level + 1);
+V['5-1'] = () => `${hdr()}
+<div>${svg(390, 290, `${ink('<rect x="140" y="30" width="110" height="200" rx="6" fill="#3FC1D9"/><rect x="152" y="44" width="86" height="80" rx="4" fill="#BFE3FF"/><path d="M20 230h350v20H20z" fill="#F29E4C"/>', '<rect x="140" y="30" width="110" height="200" rx="6"/><rect x="152" y="44" width="86" height="80" rx="4"/><circle cx="232" cy="150" r="5"/><path d="M20 230h350"/>')}${sparkles([[195, 84, 1.3], [120, 50], [280, 70]])}${M({ x: 110, y: 186, s: .82 })}`, '현관문 앞의 몽실이')}</div>
+<p class="qs" style="font-size:20px">${LEVELS[S.level]}에서 해를 ${S.totalDone}번 만났어요</p>
+<h1 class="q" style="margin-top:6px">이제 ${LEVELS[nextLv()]}까지<br>가 볼까요?</h1>
+<div class="card" style="margin:14px 20px 0;padding:10px 14px"><div style="font-size:17px;color:var(--sub)">${LEVELS[nextLv()]}에서 할 수 있는 것</div><div style="font-size:20px;margin-top:2px">${nextLevelEx(nextLv())}</div></div>
+<div class="bottom">${B('levelYes', '좋아요, 가 볼래요')}${B('levelNo', `아직은 ${LEVELS[S.level]}가 좋아요`, 'white')}<div style="text-align:center;font-size:16px;color:var(--sub)">지금 그대로여도 괜찮아요. 잃는 건 없어요.</div></div>`;
+V['5-2'] = () => `${hdr()}
+<div>${svg(390, 260, `${ink('<rect x="40" y="20" width="310" height="210" rx="10" fill="#BFE3FF"/><path d="M40 190c80-16 200-16 310 0v40H40z" fill="#fff"/><rect x="260" y="110" width="30" height="30" fill="#E8452F"/>', '<rect x="40" y="20" width="310" height="210" rx="10"/><rect x="260" y="110" width="30" height="30"/><path d="M275 140v50"/>')}${sparkles([[90, 60, 1.3], [320, 50], [200, 40]])}${snowDots([[150, 80], [230, 110], [70, 140]])}${M({ x: 170, y: 160, s: .95, mood: 'happy', wave: true })}`, '밖에 나온 몽실이')}</div>
+<h1 class="q" style="margin-top:6px">${LEVELS[S.level]}이 열렸어요!</h1>
+<div style="margin:10px 0 0;display:flex;justify-content:center">${pathRow()}</div>
+<div style="margin:14px 20px 0;display:flex;flex-direction:column;gap:10px">
+${MISSIONS.filter(m => m.lv === S.level).slice(0, 1).map(m => `<div class="card row" style="min-height:62px;padding:8px 14px">${circleBox(false)}<div style="flex:1"><div style="font-size:21px">${m.name}</div>${tagRow(m, '새로 열림 · ' + HOW[m.how])}</div><span class="plus">+${EX.mission}</span></div>`).join('')}
+<div class="card row" style="min-height:62px;padding:8px 14px">${circleBox(false)}<div style="flex:1"><div style="font-size:21px">커튼 활짝 걷기</div>${tagRow(MID.curtain, '계속 추천해 드려요')}</div><span class="plus">+${EX.mission}</span></div>
+</div>
+<div class="bottom">${B('tab:1-2', '홈으로')}</div>`;
+V['5-3'] = () => `${hdr()}
+<div>${svg(390, 260, `${ink('<rect x="70" y="20" width="250" height="180" rx="6" fill="#BFE3FF"/><rect x="40" y="196" width="310" height="22" rx="5" fill="#F29E4C"/>', '<rect x="70" y="20" width="250" height="180" rx="6"/><path d="M195 20v180M70 110h250"/><rect x="40" y="196" width="310" height="22" rx="5"/>')}${snowDots([[110, 60], [280, 70], [150, 140]])}${M({ x: 195, y: 150, s: 1, mug: true, mood: 'calm' })}`, '창가에서 차를 마시는 몽실이')}</div>
+<h1 class="q" style="margin-top:10px">좋아요,<br>${LEVELS[S.level]}에서 계속해요</h1>
+<p class="qs">모은 별과 조각은 그대로예요.<br>미션도 지금처럼 추천해 드려요.</p>
+<div style="margin-top:14px;display:flex;justify-content:center">${pathRow()}</div>
+<p class="qs" style="font-size:17px;margin-top:12px">나중에 다시 한 번 물어볼게요.</p>
+<div class="bottom">${B('tab:1-2', '홈으로')}</div>`;
+
+// ───── 6 공유
+V['6-1'] = () => V['2-1']() + `<div class="dim" data-act="shareNo"></div>
+<div class="sheet" role="dialog" aria-modal="true" aria-label="사진 공유 확인" style="height:540px;z-index:5">
+  <div class="center">${svg(220, 150, `${ink('<rect x="4" y="4" width="212" height="142" rx="12" fill="#BFE3FF"/><circle cx="170" cy="44" r="18" fill="#FFD93D"/><path d="M4 110c60-14 120-12 212 0v36H4z" fill="#fff"/>', '<rect x="4" y="4" width="212" height="142" rx="12"/><path d="M110 4v142M4 75h212" stroke-opacity=".5"/>')}`, '내가 찍은 하늘 사진')}</div>
+  <h2 class="q" style="font-size:30px;margin-top:10px">공유하시겠습니까?</h2>
+  <div style="margin:12px 6px 0;display:flex;flex-direction:column;gap:6px;font-size:19px;line-height:1.3">
+    <div class="row" style="gap:8px;align-items:flex-start">${circleBox(true)}<span>이름 없이 익명으로 올라가요.</span></div>
+    <div class="row" style="gap:8px;align-items:flex-start">${circleBox(true)}<span>위치 정보는 지우고 올려요.</span></div>
+    <div class="row" style="gap:8px;align-items:flex-start">${circleBox(true)}<span>다른 사람은 좋아요만 누를 수 있고,<br>좋아요 수는 아무에게도 보이지 않아요.</span></div>
+  </div>
+  <div class="row" style="gap:10px;margin-top:18px">${B('shareNo', '안 할래요', 'white', 'style="flex:1"')}${B('shareYes', '공유할게요', '', 'style="flex:1.2"')}</div>
+</div>`;
+
+// ───── controller
+const MAIN = ['1-2', '2-5', '3-1', '4-1'];
+function go(k, push = true) { if (push && S.screen !== k) { S.back.push(S.screen); if (S.back.length > 30) S.back.shift(); } S.screen = k; render(); }
+function award(id) {
+  const bonus = isMorning() ? EX.morning : 0;
+  S.today.done.push(id); S.totalDone++; S.stars += EX.mission + bonus; S.today.earned = (S.today.earned || 0) + EX.mission + bonus;
+  S.last = { id, bonus };
+}
+function nextDay() {
+  const r = S.today.done.length ? { t: 'out', mood: S.today.mood } : (S.cards > 0 ? (S.cards--, { t: 'rest' }) : null);
+  if (r) S.history[dayKey(12, S.day)] = r;
+  S.day = Math.min(31, S.day + 1); S.today = { chosen: [], done: [], mood: null, piece: false, share: false }; S.calMonth = 12;
+  toast(r && r.t === 'rest' ? '어제는 쉬어가기 카드가 조용히 쓰였어요' : '새 아침이에요');
+  go('1-1');
+}
+const ACT = {
+  go: (k) => go(k),
+  tab: (k) => { S.back = []; S.sheet = null; if (k === '4-1') S.shopTab = S.shopTab === 'home' ? 'home' : 'clothes'; go(k, false); },
+  back: () => { S.sheet = null; go(S.back.pop() || '1-2', false); },
+  wake: (u, d) => { d = +d; if (u === 'h') S.wakeH = (S.wakeH + d + 24) % 24; else S.wakeM = (S.wakeM + d + 60) % 60; render(); },
+  range: (i) => { S.range = +i; render(); },
+  chip: (t) => { S.chips = S.chips.includes(t) ? S.chips.filter(x => x !== t) : [...S.chips, t]; render(); },
+  perm: (k, v) => { S.perm[k] = v || null; render(); },
+  finishOnboarding: () => { S.onboarded = true; S.cards = EX.startCards; S.level = S.range; S.back = []; go('1-2', false); },
+  pick: (id) => { const c = S.today.chosen; if (S.today.done.includes(id)) return; S.today.chosen = c.includes(id) ? c.filter(x => x !== id) : [...c, id]; render(); },
+  choose: () => { if (S.today.chosen.length) go('1-4'); },
+  focus: (id) => { const c = S.today.chosen.filter(x => x !== id); S.today.chosen = [...S.today.done, id, ...c.filter(x => !S.today.done.includes(x))]; render(); },
+  done: (id) => { if (!S.today.done.includes(id)) award(id); go('2-1'); },
+  share: () => { if (S.today.share) { S.today.share = false; render(); } else go('6-1'); },
+  shareYes: () => { S.today.share = true; toast('익명으로 공유했어요'); go('2-1', false); },
+  shareNo: () => { go('2-1', false); },
+  allDone: () => { if (!S.today.piece) { S.today.piece = true; S.pieces.snow = `12월 ${S.day}일 · 눈 오는 아침`; } go('2-2'); },
+  partial: () => go('2-3'),
+  mood: (i) => { S.today.mood = +i; render(); },
+  afterMood: () => { if (S.level < 3 && S.totalDone >= S.askAt) { go('5-1'); } else { S.calMonth = 12; go('2-5'); } },
+  levelYes: () => { S.level = nextLv(); S.askAt = S.totalDone + EX.askEvery; go('5-2'); },
+  levelNo: () => { S.askAt = S.totalDone + EX.askEvery; go('5-3'); },
+  cal: (m) => { S.calMonth = +m; render(); },
+  dextab: (t) => { S.dexTab = t; render(); },
+  dex: (k) => { S.dexSel = k; go('3-2'); },
+  shoptab: (k) => { S.shopTab = k; S.shopSel = SHOP[k].find(([x]) => !S.owned.includes(x))?.[0] || SHOP[k][0][0]; S.sheet = null; go('4-1', false); },
+  sel: (k) => { S.shopSel = k; render(); },
+  buy: () => { S.sheet = 'buy'; render(); },
+  closeSheet: () => { S.sheet = null; if (S.screen === '4-3') S.screen = '4-1'; render(); },
+  confirmBuy: () => { const it = ITEMNAME[S.shopSel]; if (S.stars >= it.p && !S.owned.includes(S.shopSel)) { S.stars -= it.p; S.owned.push(S.shopSel); if (S.shopSel === 'scarf') S.equip.scarf = true; toast(`${it.n}을(를) 샀어요`); } S.sheet = null; S.screen = '4-1'; render(); },
+  equip: () => { S.equip.scarf = !S.equip.scarf; render(); },
+  qty: (d) => { S.qty = Math.max(1, Math.min(9, S.qty + +d)); render(); },
+  exchange: () => { const c = S.qty * EX.cardRate; if (S.stars >= c) { S.stars -= c; S.cards += S.qty; toast(`쉬어가기 카드 ${S.qty}장으로 바꿨어요`); S.qty = 1; } render(); },
+  toast: (t) => toast(t),
+  // demo menu
+  demo: () => { document.getElementById('demo').hidden = false; document.getElementById('demo').querySelector('button').focus(); },
+  demoClose: () => { document.getElementById('demo').hidden = true; },
+  jump: (k) => { document.getElementById('demo').hidden = true; prep(k); S.back = []; go(k, false); },
+  nextDay: () => { document.getElementById('demo').hidden = true; if (!S.onboarded) { S.onboarded = true; S.cards = EX.startCards; } nextDay(); },
+  morning: (v) => { S.morning = v === 'auto' ? null : v === 'on'; renderDemo(); save(); },
+  reset: () => { S = fresh(); try { localStorage.removeItem(KEY); } catch (e) { } document.getElementById('demo').hidden = true; render(); },
+};
+// make jumped-to screens look sensible
+function prep(k) {
+  S.sheet = null;
+  if (k[0] !== '0') S.onboarded = true;
+  if (S.onboarded && !S.cards && k === '4-4') S.cards = EX.startCards;
+  const needChosen = ['1-4', '2-1', '2-2', '2-3', '6-1'];
+  if (needChosen.includes(k) && !S.today.chosen.length) S.today.chosen = ['curtain', 'sky', 'tea'];
+  if (['2-1', '6-1'].includes(k) && !S.today.done.length) award('curtain');
+  if (k === '2-2') { S.today.chosen.forEach(id => { if (!S.today.done.includes(id)) award(id); }); ACT.allDone; S.today.piece = true; S.pieces.snow = S.pieces.snow || `12월 ${S.day}일 · 눈 오는 아침`; }
+  if (k === '2-3' && !S.today.done.length) award(S.today.chosen[0]);
+  if (k === '3-2') S.dexSel = S.pieces.snow ? 'snow' : 'cloud';
+  if (k === '4-1') { S.shopTab = 'clothes'; }
+  if (k === '5-2' && S.level === 0) S.level = 1;
+}
+let toastT;
+function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 2200); }
+const SCREENS = [['0-1', '캐릭터 인사'], ['0-2', '기상 시간'], ['0-3', '활동 범위'], ['0-4', '개인 루틴'], ['0-5', '권한 요청'], ['0-6', '첫 미션 + 쉬어가기 카드'], ['1-1', '아침 넛지 (잠금화면)'], ['1-2', '홈'], ['1-3', '미션 고르기'], ['1-4', '미션 진행 · 인증'], ['2-1', '미션 완료 보상'], ['2-2', '모두 완료 · 날씨 조각'], ['2-3', '일부만 한 날'], ['2-4', '기분 기록'], ['2-5', '기록 달력'], ['3-1', '도감'], ['3-2', '조각 상세'], ['3-3', '도감 완성'], ['4-1', '꾸미기 · 옷'], ['4-2', '꾸미기 · 집·환경'], ['4-3', '구매 확인'], ['4-4', '쉬어가기 카드 교환'], ['5-1', '레벨업 제안'], ['5-2', '레벨업 수락'], ['5-3', '레벨업 거절'], ['6-1', '사진 공유 확인']];
+function renderDemo() {
+  const m = S.morning === null ? 'auto' : S.morning ? 'on' : 'off';
+  document.getElementById('demoBody').innerHTML = `
+  <div class="dm-row"><button type="button" data-act="nextDay">다음 날로 넘기기</button><button type="button" class="warn" data-act="reset">처음부터 다시</button></div>
+  <div class="dm-label">아침 보너스 시간</div>
+  <div class="dm-row">${[['auto', '실제 시각'], ['on', '아침으로'], ['off', '오후로']].map(([v, l]) => `<button type="button" data-act="morning:${v}" aria-pressed="${m === v}" class="${m === v ? 'on' : ''}">${l}</button>`).join('')}</div>
+  <div class="dm-label">화면으로 바로 가기</div>
+  <div class="dm-list">${SCREENS.map(([k, t]) => `<button type="button" data-act="jump:${k}" class="${S.screen === k ? 'on' : ''}"><b>${k}</b> ${t}</button>`).join('')}</div>
+  <p class="dm-note">별 숫자(미션 +${EX.mission}, 아침 보너스 +${EX.morning}), 아이템 가격, 카드 교환(1장 ${EX.cardRate}별), 처음 카드 ${EX.startCards}장, 레벨업 제안(미션 ${EX.askEvery}개마다)은 기획서에 값이 없어 넣은 예시예요. ○○는 아직 정하지 않은 값이에요.</p>`;
+}
+function render() {
+  if (!S.onboarded && S.screen[0] !== '0') S.screen = '0-1';
+  if (S.screen === '1-4' && !S.today.chosen.length) S.screen = '1-3';
+  const scr = document.getElementById('screen');
+  scr.innerHTML = (V[S.screen] || V['1-2'])();
+  scr.dataset.screen = S.screen;
+  scr.scrollTop = 0;
+  renderDemo(); save();
+}
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]'); if (!el || el.disabled) return;
+  const [a, ...args] = el.dataset.act.split(':'); if (!a || !ACT[a]) return;
+  e.preventDefault(); ACT[a](...args);
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!document.getElementById('demo').hidden) ACT.demoClose(); else if (S.sheet) ACT.closeSheet(); } });
+function fit() {
+  const app = document.getElementById('app'), dev = document.getElementById('device');
+  const narrow = window.innerWidth < 560;
+  const availW = narrow ? window.innerWidth - 32 : 390 + 28, availH = narrow ? Infinity : window.innerHeight - 40;
+  const s = Math.min(1, (narrow ? availW : 390) / 390, (availH - (narrow ? 0 : 28)) / 844);
+  app.style.transform = `scale(${s})`; dev.style.width = (390 * s + (narrow ? 0 : 28)) + 'px'; dev.style.height = (844 * s + (narrow ? 0 : 28)) + 'px';
+  dev.classList.toggle('bare', narrow);
+}
+window.addEventListener('resize', fit);
+fit(); render();
+
+</script>

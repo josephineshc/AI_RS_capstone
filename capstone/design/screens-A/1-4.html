@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>볕들날 A · 미션 진행 중</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet"><style>
+  :root{--ink:#2B2118;--paper:#FFFCF3;--cobalt:#2F6FD6;--lemon:#FFD93D;--tomato:#E8452F;--leaf:#2E9E6B;--peach:#FFB88A;--sky:#BFE3FF;--sub:#5b4a38;--soft:#4a3b2c}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#e9e4da}
+  body{font-family:"Gaegu",sans-serif;color:var(--ink);word-break:keep-all}
+  .phone{width:390px;height:844px;margin:0;position:relative;overflow:hidden;background-color:var(--paper);
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .2 0 0 0 .11 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");}
+  p,h1,h2,h3{margin:0}
+  header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px 6px;height:58px}
+  .logo{font-size:26px;font-weight:700;letter-spacing:-.5px}
+  .back{display:flex;align-items:center;gap:4px;font-size:22px;font-weight:700;min-height:44px}
+  .pts{display:flex;align-items:center;gap:6px;font-size:20px;font-weight:700;min-height:44px}
+  .dots{display:flex;gap:8px;justify-content:center;padding:22px 0 0;height:44px}
+  .dots i{display:block;width:10px;height:10px;border-radius:50%;background:#E3D6C2}
+  .dots i.on{background:var(--ink);width:26px;border-radius:6px}
+  .skip{position:absolute;right:16px;top:10px;font-size:19px;color:var(--sub);min-height:44px;display:flex;align-items:center;padding:0 6px}
+  .q{font-size:30px;font-weight:700;line-height:1.2;text-align:center;margin:0 24px}
+  .qs{font-size:19px;line-height:1.35;text-align:center;color:var(--soft);margin:8px 28px 0}
+  .t{font-size:22px;font-weight:700}
+  .s{font-size:18px;line-height:1.35;color:var(--soft)}
+  .card{background:#fff;box-shadow:0 0 0 2px var(--ink) inset;border-radius:14px 20px 16px 22px;padding:12px 14px}
+  .btn{all:unset;box-sizing:border-box;display:flex;justify-content:center;align-items:center;min-height:54px;padding:0 18px;border-radius:16px 22px 14px 20px;font-size:23px;font-weight:700;background:var(--lemon);box-shadow:0 0 0 2.5px var(--ink) inset;text-align:center}
+  .btn.white{background:#fff}
+  .btn.link{background:none;box-shadow:none;font-size:20px;color:var(--sub);min-height:44px}
+  .bottom{position:absolute;left:20px;right:20px;bottom:24px;display:flex;flex-direction:column;gap:6px}
+  .chip{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:20px;background:#fff;box-shadow:0 0 0 2px var(--ink) inset;font-size:19px}
+  .chip.on{background:var(--sky)}
+  .tag{display:inline-flex;flex:none;white-space:nowrap;align-items:center;height:24px;padding:0 8px;border-radius:10px;background:#FFF1C9;font-size:16px;color:var(--soft)}
+  .row{display:flex;align-items:center;gap:12px}
+  .plus{margin-left:auto;font-size:19px;color:var(--sub);white-space:nowrap}
+  .tabs{position:absolute;left:0;right:0;bottom:0;height:72px;background:#fff;border-top:2px solid var(--ink);display:flex;justify-content:space-around;align-items:flex-start;padding-top:6px}
+  .tabs div{display:flex;flex-direction:column;align-items:center;font-size:16px;color:var(--sub);gap:0;min-width:64px}
+  .tabs div.on{color:var(--ink);font-weight:700}
+  .help{display:flex;justify-content:center;align-items:center;gap:8px;min-height:40px;font-size:18px}
+  .dim{position:absolute;inset:0;background:rgba(43,33,24,.5)}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--paper);border-top:2.5px solid var(--ink);border-radius:26px 30px 0 0;padding:20px 20px 24px}
+  .bubble{background:#fff;box-shadow:0 0 0 2px var(--ink) inset;border-radius:18px 22px 20px 6px;padding:10px 14px;font-size:20px;line-height:1.3}
+  .center{text-align:center}
+</style></head>
+<body><div class="phone"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="pencil" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="5" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -0.6 1.3" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in" result="gr"/><feTurbulence type="turbulence" baseFrequency=".03" numOctaves="2" seed="8" result="w"/><feDisplacementMap in="gr" in2="w" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="wob" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="turbulence" baseFrequency=".04" numOctaves="2" seed="3" result="w"/><feDisplacementMap in="SourceGraphic" in2="w" scale="3.5" xChannelSelector="R" yChannelSelector="G"/></filter>
+<pattern id="hatch" width="5" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><line x1="0" y1="0" x2="0" y2="6" stroke="#2B2118" stroke-opacity=".11" stroke-width="1" stroke-linecap="round"/><line x1="2.5" y1="2" x2="2.5" y2="9" stroke="#fff" stroke-opacity=".34" stroke-width="1.3" stroke-linecap="round"/></pattern>
+<pattern id="hatchD" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)"><line x1="0" y1="0" x2="0" y2="6" stroke="#2B2118" stroke-opacity=".12" stroke-width="1.4"/></pattern>
+</defs></svg>
+<header><div class="back"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" ><g filter="url(#wob)" fill="none" stroke="#2B2118" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></g></svg><span>오늘의 미션</span></div><div class="pts" aria-label="모은 볕 120"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" ><g transform="scale(1)"><g filter="url(#pencil)"><circle cx="15" cy="15" r="9" fill="#FFD93D"/></g><g filter="url(#wob)" fill="none" stroke="#2B2118" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="15" r="9"/><path d="M15 1v3M15 26v3M1 15h3M26 15h3M5 5l2 2M23 23l2 2M25 5l-2 2M5 25l2-2"/></g></g></svg><span>볕 120</span></div></header>
+<div class="row" style="margin:4px 20px 0;justify-content:space-between"><h1 style="font-size:26px">1개 했어요 · 2개 남았어요</h1></div>
+<div style="margin:12px 20px 0;display:flex;flex-direction:column;gap:10px">
+  <div class="card row" style="min-height:62px;padding:8px 14px"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" ><g filter="url(#wob)" fill="none" stroke="#2B2118" stroke-width="2.2" stroke-linecap="round"><circle cx="15" cy="15" r="12" fill="#FFF1C9"/><path d="M8 15l5 6 10-13" stroke="#2E9E6B" stroke-width="3.2"/></g></svg><div style="flex:1"><div style="font-size:21px">커튼 활짝 걷기</div><div class="row" style="gap:6px;margin-top:2px"><span class="tag">창가</span><span style="font-size:16px;color:var(--sub)">한 번 탭으로 확인함</span></div></div><span class="plus">+○○</span></div>
+  <div class="card" style="padding:12px 14px;background:#FFF6DA;box-shadow:0 0 0 3px var(--ink) inset">
+    <div class="row"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" ><g filter="url(#wob)" fill="none" stroke="#2B2118" stroke-width="2.2" stroke-linecap="round"><circle cx="15" cy="15" r="12" /></g></svg><div style="flex:1;font-size:22px;font-weight:700">창문 열고 하늘 1분 보기</div><span class="plus">+○○</span></div>
+    <div class="row" style="margin-top:10px;gap:14px"><svg width="86" height="86" viewBox="0 0 86 86" role="img" aria-label="1분 중 42초" ><g filter="url(#pencil)"><circle cx="43" cy="43" r="36" fill="#fff"/><path d="M43 7a36 36 0 0 1 30 56L43 43z" fill="#BFE3FF"/></g><g filter="url(#wob)" fill="none" stroke="#2B2118" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="43" cy="43" r="36"/></g></svg>
+      <div style="flex:1"><div style="font-size:30px;font-weight:700">42초째</div><div class="s" style="font-size:17px">하늘을 보는 중이에요. 다 봤으면 눌러 주세요.</div></div></div>
+    <div class="row" style="gap:8px;margin-top:10px"><div class="btn" style="flex:1.3;min-height:48px;font-size:20px">다 했어요</div><div class="btn white" style="flex:1;min-height:48px;font-size:19px">사진 남기기</div></div>
+    <div style="font-size:16px;color:var(--sub);margin-top:6px">사진은 선택이에요. 찍어도 공유는 꺼져 있어요.</div>
+  </div>
+  <div class="card row" style="min-height:62px;padding:8px 14px"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" ><g filter="url(#wob)" fill="none" stroke="#2B2118" stroke-width="2.2" stroke-linecap="round"><circle cx="15" cy="15" r="12" /></g></svg><div style="flex:1"><div style="font-size:21px">창가에서 따뜻한 차 끓이기</div><div class="row" style="gap:6px;margin-top:2px"><span class="tag">창가</span><span style="font-size:16px;color:var(--sub)">하고 싶을 때 해요</span></div></div><span class="plus">+○○</span></div>
+</div>
+<div class="card" style="margin:14px 20px 0;padding:10px 8px;background:#fff">
+  <div style="font-size:17px;color:var(--sub);margin:0 6px 6px">미션마다 이렇게 확인해요</div>
+  <div class="row" style="gap:4px;align-items:flex-start"><div style="flex:1;display:flex;flex-direction:column;align-items:center;text-align:center"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" ><g transform="scale(0.7142857142857143)"><g filter="url(#pencil)"><circle cx="28" cy="28" r="18" fill="#FFF1C9"/></g><g filter="url(#wob)" fill="none" stroke="#2B2118" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="28" cy="28" r="18"/><path d="M19 28l7 8 12-16" stroke="#2E9E6B" stroke-width="3.4"/></g></g></svg><div style="font-size:17px;font-weight:700">한 번 탭</div><div style="font-size:16px;color:var(--sub);line-height:1.2">창가 미션</div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;text-align:center"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" ><g transform="scale(0.7142857142857143)"><g filter="url(#pencil)"><path d="M14 10c6-2 10 4 9 12s-4 12-9 11-7-6-6-12 2-10 6-11z" fill="#FFD93D"/><path d="M34 22c6-2 10 4 9 12s-4 12-9 11-7-6-6-12 2-10 6-11z" fill="#FFD93D"/></g><g filter="url(#wob)" fill="none" stroke="#2B2118" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 10c6-2 10 4 9 12s-4 12-9 11-7-6-6-12 2-10 6-11zM34 22c6-2 10 4 9 12s-4 12-9 11-7-6-6-12 2-10 6-11z"/></g></g></svg><div style="font-size:17px;font-weight:700">걸음 수</div><div style="font-size:16px;color:var(--sub);line-height:1.2">산책<br>자동 확인</div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;text-align:center"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" ><g transform="scale(0.7142857142857143)"><g filter="url(#pencil)"><rect x="6" y="16" width="44" height="30" rx="5" fill="#BFE3FF"/><circle cx="28" cy="31" r="9" fill="#fff"/></g><g filter="url(#wob)" fill="none" stroke="#2B2118" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="16" width="44" height="30" rx="5"/><path d="M18 16l4-6h12l4 6"/><circle cx="28" cy="31" r="9"/></g></g></svg><div style="font-size:17px;font-weight:700">사진</div><div style="font-size:16px;color:var(--sub);line-height:1.2">요리<br>(선택)</div></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;text-align:center"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" ><g transform="scale(0.7142857142857143)"><g filter="url(#pencil)"><path d="M12 6h32v44l-5-4-5 4-6-4-5 4-6-4-5 4z" fill="#fff"/></g><g filter="url(#wob)" fill="none" stroke="#2B2118" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6h32v44l-5-4-5 4-6-4-5 4-6-4-5 4z"/><path d="M18 16h20M18 24h20M18 32h12"/></g></g></svg><div style="font-size:17px;font-weight:700">영수증</div><div style="font-size:16px;color:var(--sub);line-height:1.2">편의점·카페</div></div></div>
+</div>
+</div></body></html>
